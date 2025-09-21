@@ -146,6 +146,84 @@ class SizeTile extends StatelessWidget {
 }
 ```
 
+## Batch convert inputs from a CSV file
+
+Example CSV (`sizes.csv`):
+
+```
+filename,size
+movie.mp4,1.5 GB
+iso.iso,4.7 GB
+archive.7z,1536 MiB
+```
+
+Dart script `tool/csv_sizes.dart`:
+
+```dart
+import 'dart:convert';
+import 'dart:io';
+import 'package:byte_converter/byte_converter.dart';
+
+Future<void> main() async {
+  final file = File('sizes.csv');
+  final lines = const LineSplitter().convert(await file.readAsString());
+  // Skip header
+  for (final line in lines.skip(1)) {
+    final parts = line.split(',');
+    if (parts.length < 2) continue;
+    final name = parts[0];
+    final raw = parts[1];
+    try {
+      // Try IEC first for MiB/GiB; fall back to SI
+      ByteConverter parsed;
+      try {
+        parsed = ByteConverter.parse(raw, standard: ByteStandard.iec);
+      } catch (_) {
+        parsed = ByteConverter.parse(raw, standard: ByteStandard.si);
+      }
+      final human = parsed.toHumanReadableAuto(
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      );
+      print('$name -> ${parsed.asBytes()} B ($human)');
+    } catch (e) {
+      stderr.writeln('Failed to parse "$raw" for $name: $e');
+    }
+  }
+}
+```
+
+Run:
+
+```bash
+dart run tool/csv_sizes.dart
+```
+
+## Format sizes with i18n
+
+```dart
+final file = ByteConverter.parse('1536 KB');
+
+// French-like decimal comma
+final fr = file.toHumanReadableAuto(
+  separator: ',',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  spacer: ' ',
+);
+// => "1,54 KB"
+
+// Spanish-like with sign and forced unit
+final es = file.toHumanReadableAuto(
+  separator: ',',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  signed: true,
+  forceUnit: 'MB',
+);
+// => "+0,0 MB"
+```
+
 ## Troubleshooting: parsing errors
 
 If you get a `FormatException` like unknown units, match the `standard` to your input or use full-form units.

@@ -24,7 +24,7 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 - 📚 API reference → [[API-Reference]]
 - 🧪 Edge cases → [[Edge-Cases]]
 - ❓ FAQ → [[FAQ]]
- - 🧯 Troubleshooting → [[Troubleshooting]]
+- 🧯 Troubleshooting → [[Troubleshooting]]
 - 🍳 Recipes → [[Recipes]]
 - 📝 Changelog → [[Changelog]]
 
