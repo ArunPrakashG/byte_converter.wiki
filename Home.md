@@ -65,5 +65,3 @@ void main() {
 > Version compatibility: This wiki targets byte_converter v2.2.0 (Dart SDK >= 3.0.0). Features match tests in this repository branch.
 
 Continue with [[Getting-Started]] to install and run your first snippets.
-
-Welcome to the byte_converter wiki!
