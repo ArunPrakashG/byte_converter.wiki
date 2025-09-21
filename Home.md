@@ -22,6 +22,8 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 - 📚 API reference → [[API-Reference]]
 - 🧪 Edge cases → [[Edge-Cases]]
 - ❓ FAQ → [[FAQ]]
+- 🍳 Recipes → [[Recipes]]
+- 📝 Changelog → [[Changelog]]
 
 ## 🚀 Quick start
 
@@ -54,6 +56,8 @@ void main() {
 - Powerful parsing resilient to spaces/commas/underscores, handles bits vs bytes, and unit words (e.g., "megabytes")
 - BigInt counterpart covers enormous numbers precisely with rounding controls
 - Convenient extensions for fluent usage: `10.gibiBytes`, `500.kiloBytes`, `BigInt.from(1).yottaBytes`, etc.
+
+> Version compatibility: This wiki targets byte_converter v2.2.0 (Dart SDK >= 3.0.0). Features match tests in this repository branch.
 
 Continue with [[Getting-Started]] to install and run your first snippets.
 
