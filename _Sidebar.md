@@ -15,6 +15,3 @@
 - [[Recipes]]
 - [[Changelog]]
 - [[Troubleshooting]]
-  - [[Troubleshooting#parsing-errors-formatexception|Parsing errors]]
-  - [[Troubleshooting#common-cli-errors|Common CLI errors]]
-  - [[Troubleshooting#auto-detecting-the-standard-heuristics|Auto-detecting standard]]
