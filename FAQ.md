@@ -29,3 +29,5 @@ Full-form unit names are supported and normalized under the hood.
 ## How do I keep the wiki in sync?
 
 Use the provided VS Code tasks under Run Task → "Wiki: …" to pull/push changes.
+
+See also: [[Troubleshooting]] for common issues and fixes.

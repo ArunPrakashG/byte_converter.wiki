@@ -22,10 +22,13 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 - 📚 API reference → [[API-Reference]]
 - 🧪 Edge cases → [[Edge-Cases]]
 - ❓ FAQ → [[FAQ]]
+ - 🧯 Troubleshooting → [[Troubleshooting]]
 - 🍳 Recipes → [[Recipes]]
 - 📝 Changelog → [[Changelog]]
 
 ## 🚀 Quick start
+
+> Tip: You can add a logo or banner under `images/` and reference it here like `[[images/logo.png]]`.
 
 ```dart
 import 'package:byte_converter/byte_converter.dart';

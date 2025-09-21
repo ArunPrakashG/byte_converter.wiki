@@ -9,6 +9,9 @@
 - [[API-Reference]]
 - [[Edge-Cases]]
 - [[FAQ]]
+
 ---
+
 - [[Recipes]]
 - [[Changelog]]
+- [[Troubleshooting]]
