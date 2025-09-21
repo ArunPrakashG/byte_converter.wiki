@@ -1,5 +1,7 @@
 # byte_converter Wiki ✨
 
+[[images/logo.svg]]
+
 Welcome to the byte_converter wiki! This is your guide to converting and formatting bytes, bits, and data rates in Dart with both simple and advanced controls.
 
 • Easy conversions (KB, MB, GB… and KiB, MiB, GiB)

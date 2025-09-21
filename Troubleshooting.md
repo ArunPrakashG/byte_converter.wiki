@@ -9,6 +9,8 @@
   - Ensure `standard` matches your input: `si | iec | jedec`
   - Use full-form words when unsure (e.g., `megabytes`, `kibibytes`)
 
+[[images/parsing-error.svg]]
+
 ## Negative values
 - `ByteConverter(-1)` or parsing a negative size throws `ArgumentError`.
 - Ensure upstream inputs are sanitized before parsing.

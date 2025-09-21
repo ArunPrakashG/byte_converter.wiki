@@ -90,6 +90,68 @@ flowchart TD
   L[DataRate] --> I
 ```
 
+## CLI usage (simple tool)
+
+Create a small Dart script `bin/bytes.dart` in your app:
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void main(List<String> args) {
+  if (args.isEmpty) {
+    print('Usage: bytes <size> [--iec|--jedec]');
+    return;
+  }
+  final input = args.first;
+  final std = args.contains('--iec')
+      ? ByteStandard.iec
+      : (args.contains('--jedec') ? ByteStandard.jedec : ByteStandard.si);
+  try {
+    final bc = ByteConverter.parse(input, standard: std);
+    print('Auto: ' + bc.toHumanReadableAuto(standard: std));
+    print('MB:   ' + bc.toHumanReadable(SizeUnit.MB));
+  } catch (e) {
+    print('Error: ' + e.toString());
+  }
+}
+```
+
+Run it:
+
+```bash
+dart run bin/bytes.dart "1.5 GiB" --iec
+```
+
+## Integration with Flutter UI
+
+```dart
+// Example Widget showing formatted size
+class SizeTile extends StatelessWidget {
+  final String sizeText;
+  const SizeTile({super.key, required this.sizeText});
+  @override
+  Widget build(BuildContext context) {
+    final parsed = ByteConverter.parse(sizeText);
+    final formatted = parsed.toHumanReadableAuto(
+      standard: ByteStandard.si,
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    );
+    return ListTile(
+      leading: const Icon(Icons.sd_storage),
+      title: Text(formatted),
+      subtitle: Text('Raw: ${parsed.asBytes()} bytes'),
+    );
+  }
+}
+```
+
+## Troubleshooting: parsing errors
+
+If you get a `FormatException` like unknown units, match the `standard` to your input or use full-form units.
+
+[[images/parsing-error.svg]]
+
 ## Image placeholders
 
 - Add a screenshot or logo here: `[[images/logo.png]]`
