@@ -50,19 +50,23 @@
 ## Common CLI errors
 
 - Using size parser for rates:
+
   - Symptom: `FormatException` when parsing `"MB/s"` or `"Mbps"` with `ByteConverter.parse`.
   - Fix: Use `DataRate.parse('100 MB/s')` or `DataRate.parse('100 Mbps')`. `ByteConverter.parse` is for sizes (no per-second suffix).
 
 - Unknown unit for chosen standard:
+
   - Symptom: `Unknown SI unit`, `Unknown IEC unit`, or `Unknown unit for JEDEC`.
   - Fix: Pass the correct `standard` matching your input, or change the unit symbol.
     - Example: `ByteConverter.parse('1.5 GiB', standard: ByteStandard.iec)` or `ByteConverter.parse('1.5 GB', standard: ByteStandard.si)`.
 
 - Bits vs Bytes capitalization:
+
   - Symptom: `mb` (bits) vs `MB` (bytes) gives unexpected value or error under a given standard.
   - Fix: Use the intended case. Lowercase `b` is bits, uppercase `B` is bytes. For rates, prefer `DataRate`.
 
 - JEDEC limitations:
+
   - JEDEC supports `KB/MB/GB/TB`; symbols like `KiB/GiB` are IEC-only and will fail under JEDEC.
   - If you need `KiB/MiB/GiB`, select `ByteStandard.iec`.
 
@@ -73,10 +77,10 @@
 
 The library does not auto-detect SI/IEC/JEDEC, but you can implement light heuristics:
 
-1) Prefer IEC if you see an `i` before `B` (e.g., `KiB`, `MiB`, `GiB`).
-2) If there's a per-second indicator (`/s`, `ps`, `bps`, `Bps`), parse as a data rate with `DataRate.parse`.
-3) If units are `KB/MB/GB` without `i`, default to SI unless your domain expects JEDEC (many storage devices). Optionally fall back to JEDEC on SI failure.
-4) For lowercase `b` suffix (`kb`, `mb`, `gb`), that's bits; handle via `DataRate` where appropriate or ensure you intend a size in bits.
+1. Prefer IEC if you see an `i` before `B` (e.g., `KiB`, `MiB`, `GiB`).
+2. If there's a per-second indicator (`/s`, `ps`, `bps`, `Bps`), parse as a data rate with `DataRate.parse`.
+3. If units are `KB/MB/GB` without `i`, default to SI unless your domain expects JEDEC (many storage devices). Optionally fall back to JEDEC on SI failure.
+4. For lowercase `b` suffix (`kb`, `mb`, `gb`), that's bits; handle via `DataRate` where appropriate or ensure you intend a size in bits.
 
 Example heuristic parser for sizes:
 
@@ -119,3 +123,16 @@ DataRate parseRateSmart(String input) {
   return DataRate.parse(t, standard: std);
 }
 ```
+
+## Quick mapping: inputs → parser & standard
+
+| Input example | Use this | Standard | Notes |
+|---|---|---|---|
+| `1.5 GB` | `ByteConverter.parse('1.5 GB')` | SI | Decimal units without `i` default to SI. |
+| `1.5 GiB` | `ByteConverter.parse('1.5 GiB', standard: ByteStandard.iec)` | IEC | `iB` indicates IEC (binary). |
+| `100 MB/s` | `DataRate.parse('100 MB/s')` | SI | Per-second bytes; no `i` → SI. |
+| `100 MiB/s` | `DataRate.parse('100 MiB/s', standard: ByteStandard.iec)` | IEC | `MiB/s` clearly IEC. |
+| `100 Mbps` | `DataRate.parse('100 Mbps')` | SI | Lowercase `b` = bits per second. |
+| `1536 KB` | `ByteConverter.parse('1536 KB')` | SI | Will auto-scale when formatted (≈1.5 MB). |
+| `10 Mb` | `ByteConverter.parse('10 Mb')` | SI | Bits as size (not rate); for per-second use `Mbps`. |
+| `1 TB` (storage) | `ByteConverter.parse('1 TB', standard: ByteStandard.jedec)` | JEDEC | Many storage specs use JEDEC; choose per domain. |

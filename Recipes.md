@@ -230,9 +230,14 @@ If you get a `FormatException` like unknown units, match the `standard` to your 
 
 [[images/parsing-error.svg]]
 
-## Image placeholders
+## Images
 
-- Add a screenshot or logo here: `[[images/logo.png]]`
-- Example output snapshot: `[[images/snapshot.png]]`
+Project logo:
 
-Create an `images/` folder inside the wiki and drop your assets; reference with `[[images/your-file.png]]`.
+[[images/logo.svg]]
+
+Parsing error illustration:
+
+[[images/parsing-error.svg]]
+
+Tip: add your own screenshots to the wiki's `images/` folder and reference them like `[[images/your-file.png]]`.
