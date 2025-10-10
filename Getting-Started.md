@@ -8,7 +8,7 @@ Add to pubspec.yaml:
 
 ```yaml
 dependencies:
-  byte_converter: ^2.2.0
+  byte_converter: ^2.3.0
 ```
 
 Then run `dart pub get`.
@@ -17,6 +17,9 @@ Then run `dart pub get`.
 
 ```dart
 import 'package:byte_converter/byte_converter.dart';
+
+// Optional: for locale-aware formatting (NEW in 2.3.0)
+import 'package:byte_converter/byte_converter_intl.dart';
 ```
 
 ## First steps
