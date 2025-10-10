@@ -8,7 +8,7 @@ Add to pubspec.yaml:
 
 ```yaml
 dependencies:
-  byte_converter: ^2.3.0
+  byte_converter: ^2.3.1
 ```
 
 Then run `dart pub get`.

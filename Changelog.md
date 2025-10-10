@@ -4,7 +4,13 @@ This wiki summarizes changes. For authoritative release notes, see the repositor
 
 - GitHub: https://github.com/ArunPrakashG/byte_converter/blob/master/CHANGELOG.md
 
-## 2.3.0 (Latest)
+## 2.3.1 (Latest)
+
+### Fixed
+
+- Parsing gracefully falls back across SI, IEC, and JEDEC symbols so expressions with mixed units resolve under any selected standard.
+
+## 2.3.0
 
 ### Added / Improved
 

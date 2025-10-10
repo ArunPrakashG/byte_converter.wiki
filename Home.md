@@ -10,7 +10,7 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 • BigInt support for ultra‑large values (YB, ZiB…)
 • Extensions on int/double/BigInt for fluent usage
 
-— Latest version: 2.3.0 — SDK: Dart >= 3.0.0
+— Latest version: 2.3.1 — SDK: Dart >= 3.0.0
 
 ## 🔗 Quick links
 
@@ -64,6 +64,6 @@ void main() {
 - BigInt counterpart covers enormous numbers precisely with rounding controls
 - Convenient extensions for fluent usage: `10.gibiBytes`, `500.kiloBytes`, `BigInt.from(1).yottaBytes`, etc.
 
-> Version compatibility: This wiki targets byte_converter v2.3.0 (Dart SDK >= 3.0.0). Features match tests in this repository branch.
+> Version compatibility: This wiki targets byte_converter v2.3.1 (Dart SDK >= 3.0.0). Features match tests in this repository branch.
 
 Continue with [[Getting-Started]] to install and run your first snippets.

@@ -162,3 +162,22 @@ final snapshot = FormatterSnapshot.rate(
 
 print(snapshot.toMarkdownTable());
 ```
+
+## Localization & intl
+
+```dart
+enableByteConverterIntl();
+
+final localized = ByteConverter.parse('123456 KB').toHumanReadableAuto(
+  locale: 'hi_IN',
+  fullForm: true,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+);
+
+print(localized); // १,२३,४५६.00 किलोबाइट्स (hi_IN digits + unit names)
+```
+
+- Built-in localized unit names cover English (`en`, `en_IN`), German (`de`), French (`fr`), Hindi (`hi`, `hi_IN`), Spanish (`es`), Portuguese (`pt`), Japanese (`ja`), Chinese (`zh`), and Russian (`ru`).
+- Combine with `locale` and `enableByteConverterIntl()` to pick up regional number formatting (e.g., Indian digit grouping with `en_IN` or Devanagari digits with `hi_IN`).
+- Use `registerLocalizedUnitNames` to add or override symbols for additional locales as needed.
