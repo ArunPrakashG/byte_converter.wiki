@@ -82,3 +82,83 @@ if (parsed.isBig) {
   print((parsed as ParsedNormal).value.toHumanReadableAuto());
 }
 ```
+
+## Composite expressions
+
+```dart
+final size = ByteConverter.parse('(1 GiB + 512 MiB) - 256 MB');
+final rate = DataRate.parse('2 GiB/5s + 50 Mbps');
+final big = BigByteConverter.parse('2 YiB / 4 + 128 GiB');
+```
+
+## Transfer planning
+
+```dart
+final plan = ByteConverter.parse('2 GB').estimateTransfer(
+  DataRate.parse('120 Mbps'),
+  elapsed: const Duration(minutes: 1),
+);
+
+print(plan.percentComplete);   // progress fraction as percent
+print(plan.remainingDuration); // Duration
+print(plan.etaString());       // friendly ETA string
+```
+
+## Storage profiles
+
+```dart
+final profile = StorageProfile(
+  alignments: const [
+    StorageAlignment(name: 'sector', blockSizeBytes: 512),
+    StorageAlignment(name: 'object', blockSizeBytes: 4 * 1024 * 1024),
+  ],
+);
+
+final payload = ByteConverter.parse('1500 KB');
+final aligned = payload.roundToProfile(profile, alignment: 'object');
+print(aligned.asBytes());
+print(payload.alignmentSlack(profile, alignment: 'object').asBytes());
+```
+
+## Byte statistics
+
+```dart
+final samples = [
+  ByteConverter.parse('256 MB'),
+  512 * 1000 * 1000,
+  ByteConverter.parse('1 GB'),
+];
+
+print(ByteStats.sum(samples));
+print(ByteStats.percentile(samples, 90));
+final histogram = ByteStats.histogram(samples, buckets: [500 * 1000 * 1000]);
+for (final bucket in histogram.buckets) {
+  print('${bucket.upperBound ?? '∞'} => ${bucket.count}');
+}
+```
+
+## BigDataRate
+
+```dart
+final link = BigDataRate.parse('12.5 GB/s');
+final burst = link.transferableBytes(const Duration(milliseconds: 100));
+print(burst.bytes); // BigInt exact bytes
+print(link.toDataRate().toHumanReadableAuto());
+```
+
+## FormatterSnapshot
+
+```dart
+final snapshot = FormatterSnapshot.rate(
+  rateSamples: [
+    DataRate.parse('100 Mbps'),
+    DataRate.parse('12.5 MB/s'),
+  ],
+  options: [
+    const ByteFormatOptions(),
+    const ByteFormatOptions(useBytes: true, precision: 1),
+  ],
+);
+
+print(snapshot.toMarkdownTable());
+```

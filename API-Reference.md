@@ -17,11 +17,12 @@ This summarizes the primary surface area. For full details, see code and tests.
   - `fromKiloBytes(double)`, `fromMegaBytes(double)`, … up to `fromPetaBytes`
   - Binary: `fromKibiBytes(double)`, `fromMebiBytes(double)`, … up to `fromPebiBytes`
 - Getters and ops:
-  - `asBytes({precision=2}) -> num`, `bits -> int`
+  - `bytes -> double`, `asBytes({precision=2}) -> num`, `bits -> int`
   - SI getters: `kiloBytes`, `megaBytes`, `gigaBytes`, `teraBytes`, `petaBytes`
   - IEC getters: `kibiBytes`, `mebiBytes`, `gibiBytes`, `tebiBytes`, `pebiBytes`
   - `+`, `-`, `*`, `/`, comparisons, `compareTo`
   - Rounding: `roundToSector|Block|Page|Word`
+  - Storage profiles (NEW): `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
   - Time: `transferTimeAt(bitsPerSecond)`, `downloadTimeAt(bytesPerSecond)`
 - Formatting:
   - `toHumanReadable(SizeUnit unit, {precision})`
@@ -29,26 +30,71 @@ This summarizes the primary surface area. For full details, see code and tests.
 - Parsing:
   - `static parse(String input, {standard = ByteStandard.si})`
   - `static tryParse(String input, {standard}) -> ParseResult<ByteConverter>` (NEW in 2.3.0)
+  - Composite expressions supported: `+`, `-`, `*`, `/`, parentheses, and duration tokens (NEW)
 
 ## BigByteConverter
 
 - Constructors for SI and IEC units up to YB/YiB
 - Getters: exact BigInt and double convenience variants
 - Ops: `+`, `-`, `*`, `~/`, comparisons, rounding and `compareTo`
+- Storage profiles (NEW): `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
 - Formatting: `toHumanReadable(BigSizeUnit)`, `toHumanReadableAuto({...})`
 - Parsing:
   - `static parse(String, {standard, rounding})`
   - `static tryParse(String, {standard, rounding}) -> ParseResult<BigByteConverter>` (NEW in 2.3.0)
+  - Composite expressions supported for large units (NEW)
 - Interop: `toByteConverter()`, `fromByteConverter(ByteConverter)`
 
 ## DataRate
 
 - Constructors: bits/bytes per second in SI and IEC
 - `bitsPerSecond`, `bytesPerSecond`, `transferTimeForBytes(bytes)`
+- Window estimates (NEW): `transferableBytes(Duration window) -> ByteConverter`
 - `toHumanReadableAuto({...})`, `toHumanReadableAutoWith(ByteFormatOptions)`
 - Parsing:
   - `static parse(String input, {standard})`
   - `static tryParse(String input, {standard}) -> ParseResult<DataRate>` (NEW in 2.3.0)
+  - Composite expressions with size/duration math supported (NEW)
+
+## BigDataRate (NEW)
+
+- Constructors mirror `DataRate` but accept `BigInt` for exact throughput: `bitsPerSecond`, `bytesPerSecond`, decimal (`kiloBitsPerSecond`, …) and IEC (`kibiBitsPerSecond`, …).
+- Properties: `bitsPerSecond`, `bytesPerSecond`, `bytesPerSecondExact`.
+- Helpers: `transferableBytes(Duration window) -> BigByteConverter`, `toDataRate()` for interoperability.
+- Formatting: `toHumanReadableAuto({...})`.
+- Parsing:
+  - `static parse(String input, {standard, rounding})`
+  - `static tryParse(String input, {standard, rounding}) -> ParseResult<BigDataRate>`
+
+## TransferPlan (NEW)
+
+- Constructor: `TransferPlan({required ByteConverter totalBytes, required DataRate rate, ByteConverter? transferredBytes, Duration? elapsed})`.
+- Properties: `totalBytes`, `rate`, `transferredBytes`, `elapsed`, `progressFraction`, `percentComplete`, `remainingBytes`, `estimatedTotalDuration`, `remainingDuration`, `etaString({pending, done})`.
+- Methods: `copyWith(...)` for immutable updates.
+- Extensions:
+  - `ByteConverter.estimateTransfer(DataRate rate, {Duration? elapsed, ByteConverter? transferredBytes})`.
+  - `DataRate.transferableBytes(Duration window) -> ByteConverter`.
+  - `BigDataRate.transferableBytes(Duration window) -> BigByteConverter`.
+
+## StorageProfile (NEW)
+
+- `StorageProfile({required List<StorageAlignment> alignments, String? defaultAlignment, RoundingMode defaultRounding = RoundingMode.ceil})`.
+- `StorageAlignment({required String name, required int blockSizeBytes, RoundingMode? rounding})`.
+- API: `alignmentNames`, `defaultAlignment`, `hasAlignment(name)`, `resolve(name)`, `blockSizeBytes([name])`, `roundingFor({alignment, override})`.
+- Consumed by `ByteConverter` / `BigByteConverter` via `roundToProfile`, `alignmentSlack`, and `isAligned`.
+
+## ByteStats & BigByteStats (NEW)
+
+- `ByteStats.sum(Iterable<Object?> values) -> double`
+- `ByteStats.average(Iterable<Object?> values) -> double`
+- `ByteStats.percentile(Iterable<Object?> values, double percentile) -> double`
+- `ByteStats.histogram(Iterable<Object?> values, {required List<double> buckets}) -> Histogram` with `HistogramBucket { double? upperBound, int count }` and `totalCount`.
+- `BigByteStats` mirrors the API but operates on `BigInt`, returning `BigInt` sums and `BigHistogram` buckets.
+
+## FormatterSnapshot (NEW)
+
+- Constructors: `FormatterSnapshot.size({required Iterable<double> sizeSamples, required Iterable<ByteFormatOptions> options, String Function(double)? sampleLabeler, String Function(ByteFormatOptions)? optionLabeler})` and `FormatterSnapshot.rate({required Iterable<DataRate> rateSamples, required Iterable<ByteFormatOptions> options, String Function(DataRate)? sampleLabeler, String Function(ByteFormatOptions)? optionLabeler})`.
+- Methods: `buildMatrix() -> List<List<String>>`, `toMarkdownTable({bool includeHeader = true})`, `toCsv({String delimiter = ',', bool includeHeader = true})`.
 
 ## Utilities
 
