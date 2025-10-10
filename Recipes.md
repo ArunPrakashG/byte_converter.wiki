@@ -229,15 +229,3 @@ final es = file.toHumanReadableAuto(
 If you get a `FormatException` like unknown units, match the `standard` to your input or use full-form units.
 
 [[images/parsing-error.svg]]
-
-## Images
-
-Project logo:
-
-[[images/logo.svg]]
-
-Parsing error illustration:
-
-[[images/parsing-error.svg]]
-
-Tip: add your own screenshots to the wiki's `images/` folder and reference them like `[[images/your-file.png]]`.
