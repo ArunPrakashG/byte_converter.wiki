@@ -22,7 +22,7 @@ This summarizes the primary surface area. For full details, see code and tests.
   - IEC getters: `kibiBytes`, `mebiBytes`, `gibiBytes`, `tebiBytes`, `pebiBytes`
   - `+`, `-`, `*`, `/`, comparisons, `compareTo`
   - Rounding: `roundToSector|Block|Page|Word`
-  - Storage profiles (NEW): `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
+  - Storage profiles : `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
   - Time: `transferTimeAt(bitsPerSecond)`, `downloadTimeAt(bytesPerSecond)`
 - Formatting:
   - `toHumanReadable(SizeUnit unit, {precision})`
@@ -30,33 +30,33 @@ This summarizes the primary surface area. For full details, see code and tests.
 - Parsing:
   - `static parse(String input, {standard = ByteStandard.si})`
   - `static tryParse(String input, {standard}) -> ParseResult<ByteConverter>` (NEW in 2.3.0)
-  - Composite expressions supported: `+`, `-`, `*`, `/`, parentheses, and duration tokens (NEW)
+  - Composite expressions supported: `+`, `-`, `*`, `/`, parentheses, and duration tokens
 
 ## BigByteConverter
 
 - Constructors for SI and IEC units up to YB/YiB
 - Getters: exact BigInt and double convenience variants
 - Ops: `+`, `-`, `*`, `~/`, comparisons, rounding and `compareTo`
-- Storage profiles (NEW): `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
+- Storage profiles : `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
 - Formatting: `toHumanReadable(BigSizeUnit)`, `toHumanReadableAuto({...})`
 - Parsing:
   - `static parse(String, {standard, rounding})`
   - `static tryParse(String, {standard, rounding}) -> ParseResult<BigByteConverter>` (NEW in 2.3.0)
-  - Composite expressions supported for large units (NEW)
+  - Composite expressions supported for large units
 - Interop: `toByteConverter()`, `fromByteConverter(ByteConverter)`
 
 ## DataRate
 
 - Constructors: bits/bytes per second in SI and IEC
 - `bitsPerSecond`, `bytesPerSecond`, `transferTimeForBytes(bytes)`
-- Window estimates (NEW): `transferableBytes(Duration window) -> ByteConverter`
+- Window estimates : `transferableBytes(Duration window) -> ByteConverter`
 - `toHumanReadableAuto({...})`, `toHumanReadableAutoWith(ByteFormatOptions)`
 - Parsing:
   - `static parse(String input, {standard})`
   - `static tryParse(String input, {standard}) -> ParseResult<DataRate>` (NEW in 2.3.0)
-  - Composite expressions with size/duration math supported (NEW)
+  - Composite expressions with size/duration math supported
 
-## BigDataRate (NEW)
+## BigDataRate
 
 - Constructors mirror `DataRate` but accept `BigInt` for exact throughput: `bitsPerSecond`, `bytesPerSecond`, decimal (`kiloBitsPerSecond`, …) and IEC (`kibiBitsPerSecond`, …).
 - Properties: `bitsPerSecond`, `bytesPerSecond`, `bytesPerSecondExact`.
@@ -66,7 +66,7 @@ This summarizes the primary surface area. For full details, see code and tests.
   - `static parse(String input, {standard, rounding})`
   - `static tryParse(String input, {standard, rounding}) -> ParseResult<BigDataRate>`
 
-## TransferPlan (NEW)
+## TransferPlan
 
 - Constructor: `TransferPlan({required ByteConverter totalBytes, required DataRate rate, ByteConverter? transferredBytes, Duration? elapsed})`.
 - Properties: `totalBytes`, `rate`, `transferredBytes`, `elapsed`, `progressFraction`, `percentComplete`, `remainingBytes`, `estimatedTotalDuration`, `remainingDuration`, `etaString({pending, done})`.
@@ -76,14 +76,14 @@ This summarizes the primary surface area. For full details, see code and tests.
   - `DataRate.transferableBytes(Duration window) -> ByteConverter`.
   - `BigDataRate.transferableBytes(Duration window) -> BigByteConverter`.
 
-## StorageProfile (NEW)
+## StorageProfile
 
 - `StorageProfile({required List<StorageAlignment> alignments, String? defaultAlignment, RoundingMode defaultRounding = RoundingMode.ceil})`.
 - `StorageAlignment({required String name, required int blockSizeBytes, RoundingMode? rounding})`.
 - API: `alignmentNames`, `defaultAlignment`, `hasAlignment(name)`, `resolve(name)`, `blockSizeBytes([name])`, `roundingFor({alignment, override})`.
 - Consumed by `ByteConverter` / `BigByteConverter` via `roundToProfile`, `alignmentSlack`, and `isAligned`.
 
-## ByteStats & BigByteStats (NEW)
+## ByteStats & BigByteStats
 
 - `ByteStats.sum(Iterable<Object?> values) -> double`
 - `ByteStats.average(Iterable<Object?> values) -> double`
@@ -91,7 +91,7 @@ This summarizes the primary surface area. For full details, see code and tests.
 - `ByteStats.histogram(Iterable<Object?> values, {required List<double> buckets}) -> Histogram` with `HistogramBucket { double? upperBound, int count }` and `totalCount`.
 - `BigByteStats` mirrors the API but operates on `BigInt`, returning `BigInt` sums and `BigHistogram` buckets.
 
-## FormatterSnapshot (NEW)
+## FormatterSnapshot
 
 - Constructors: `FormatterSnapshot.size({required Iterable<double> sizeSamples, required Iterable<ByteFormatOptions> options, String Function(double)? sampleLabeler, String Function(ByteFormatOptions)? optionLabeler})` and `FormatterSnapshot.rate({required Iterable<DataRate> rateSamples, required Iterable<ByteFormatOptions> options, String Function(DataRate)? sampleLabeler, String Function(ByteFormatOptions)? optionLabeler})`.
 - Methods: `buildMatrix() -> List<List<String>>`, `toMarkdownTable({bool includeHeader = true})`, `toCsv({String delimiter = ',', bool includeHeader = true})`.
@@ -103,6 +103,19 @@ This summarizes the primary surface area. For full details, see code and tests.
 - `ParseResult<T>` for non-throwing parse diagnostics (NEW in 2.3.0):
   - Properties: `isSuccess`, `value`, `originalInput`, `normalizedInput`, `detectedUnit`, `isBitInput`, `parsedNumber`, `error`
   - `ParseError` with `message`, `position`, `exception`
+
+### Fast formatting helpers
+
+Public fast-path formatters with minimal overhead for the most common scenarios. These bypass advanced features like locale, grouping, NBSP, fullForm, fixed width, or signs.
+
+- `fastHumanizeSiBytes(double bytes, {int precision = 2}) -> String`  
+  Units: B, KB, MB, GB, TB, PB
+
+- `fastHumanizeIecBytes(double bytes, {int precision = 2}) -> String`  
+  Units: B, KiB, MiB, GiB, TiB, PiB
+
+- `fastHumanizeSiBits(double bytes, {int precision = 2}) -> String`  
+  Units: b, Kb, Mb, Gb, Tb
 
 ### Streaming quantiles
 

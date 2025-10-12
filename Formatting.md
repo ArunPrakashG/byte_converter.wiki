@@ -122,6 +122,39 @@ ByteConverter(1500).formatWith('0000 u', options: const ByteFormatOptions(forceU
 ByteConverter(1500).formatWith('S0.0 u', options: const ByteFormatOptions(signed: true)); // "+1.5 KB"
 ```
 
+## Fast formatting (ultra-low overhead)
+
+When you only need the fastest possible string for common cases, use the public fast API. These functions bypass advanced features (locale, grouping, NBSP, fullForm, fixedWidth, signed) and take the shortest path.
+
+Constraints:
+
+- SI bytes: units B, KB, MB, GB, TB, PB
+- IEC bytes: units B, KiB, MiB, GiB, TiB, PiB
+- SI bits: units b, Kb, Mb, Gb, Tb
+- Precision controls decimal places; trailing zeros and decimal point are trimmed
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void main() {
+  // SI bytes (fastest path)
+  print(fastHumanizeSiBytes(123456789));      // e.g., "123.5 MB"
+  print(fastHumanizeSiBytes(1024, precision: 0)); // "1 KB"
+
+  // IEC bytes (fastest path)
+  print(fastHumanizeIecBytes(123456789));     // e.g., "117.7 MiB"
+
+  // SI bits (fastest path)
+  print(fastHumanizeSiBits(123456789));       // e.g., "987.7 Mb"
+}
+```
+
+Use these when you want microsecond-level throughput and don’t need features like locale-aware grouping or full-word units. For everything else, prefer `toHumanReadableAuto(...)` which supports the full option set.
+
+### Performance tips
+
+- If your workloads frequently pin a unit (forceUnit), e.g., always `GB` for sizes or `Mb` for rates, you’ll benefit from the micro fast-paths for forced units in the formatter. Keep options simple (no locale/fullForm/fixedWidth) and pass the exact symbol you want (e.g., `KB` for JEDEC, `KiB` for IEC) to hit the lowest-overhead branch.
+
 ## Locale-aware formatting (NEW in 2.3.0)
 
 Enable locale-aware number formatting using the optional `byte_converter_intl.dart` entry:
