@@ -11,16 +11,21 @@ class ByteFormatOptions {
     bool useBytes = false,
     int precision = 2,
     bool showSpace = true,
+    bool nonBreakingSpace = false,
     bool fullForm = false,
     Map<String, String>? fullForms,
     String? separator,
     String? spacer,
     int? minimumFractionDigits,
     int? maximumFractionDigits,
+    bool truncate = false,
     bool signed = false,
     String? forceUnit,
-    String? locale,              // NEW in 2.3.0
-    bool useGrouping = true,     // NEW in 2.3.0
+    String? locale,              // locale-aware number formatting
+    bool useGrouping = true,     // thousands grouping when locale is set
+    SiKSymbolCase siKSymbolCase = SiKSymbolCase.upperK, // "KB" vs "kB" for SI
+    int? fixedWidth,             // pad numeric portion to at least this width
+    bool includeSignInWidth = false, // include sign in fixedWidth calculation
   });
 }
 ```
@@ -35,8 +40,13 @@ class ByteFormatOptions {
 - fullForm/fullForms: use full words like "megabytes" and optionally override them
 - signed: include "+" or space prefix for alignment
 - forceUnit: pin to a specific unit (e.g., "MiB", "MB", "Gb"); disables auto-scaling
-- **locale** (NEW in 2.3.0): locale code for intl-based decimal/grouping formatting (e.g., "de_DE", "fr_FR")
-- **useGrouping** (NEW in 2.3.0): toggle thousands separators when locale is set (default: true)
+- nonBreakingSpace: if true, insert NBSP (\u00A0) between number and unit
+- truncate: when using min/max fraction digits, cut off extra digits instead of rounding
+- siKSymbolCase: for SI kilo, choose "KB" (default) or "kB"
+- fixedWidth: left-pad only the numeric portion to align in tables; unit is unaffected
+- includeSignInWidth: when fixedWidth is set and signed=true, count the sign in the width
+- locale: locale code for intl-based decimal/grouping formatting (e.g., "de_DE", "fr_FR")
+- useGrouping: toggle thousands separators when locale is set (default: true)
 
 ### Examples
 
@@ -61,6 +71,55 @@ img.toHumanReadableAuto(
 
 // Force unit to MB regardless of value
 img.toHumanReadableAuto(forceUnit: 'MB');
+```
+
+### Spaces, NBSP, and truncation
+
+```dart
+// Non-breaking space (NBSP) between number and unit
+ByteConverter(2048).toHumanReadableAuto(nonBreakingSpace: true); // e.g., "2.05\u00A0KB"
+
+// Truncate vs rounding when using min/max fraction digits
+ByteConverter(1550).toHumanReadableAuto(minimumFractionDigits: 1, maximumFractionDigits: 1); // 1.6 KB
+ByteConverter(1550).toHumanReadableAuto(minimumFractionDigits: 1, maximumFractionDigits: 1, truncate: true); // 1.5 KB
+```
+
+### SI k-case styling
+
+```dart
+// Default renders "KB"; opt into "kB" via:
+ByteConverter(1500).toHumanReadableAuto(siKSymbolCase: SiKSymbolCase.lowerK); // 1.5 kB
+```
+
+### Fixed width alignment
+
+```dart
+// Pad the numeric portion with spaces for alignment in tables/CLIs
+ByteConverter(1500).toHumanReadableAuto(forceUnit: 'KB', fixedWidth: 6); // "   1.5 KB"
+
+// Signed alignment: include the sign in the width calculation
+ByteConverter(1500).toHumanReadableAuto(
+  forceUnit: 'KB',
+  fixedWidth: 6,
+  signed: true,
+  includeSignInWidth: true,
+); // "  +1.5 KB" (sign + number padded to width 6)
+```
+
+### Pattern formatting
+
+- Tokens:
+  - `u`: unit symbol (e.g., KB, MiB, Mb)
+  - `U`: full unit words (localized when available)
+  - `S`: sign character ('+', '-', or space when signed=true; empty when signed=false)
+- Numeric placeholder: any token matching `0[#0.,]*` is replaced with the numeric text.
+
+```dart
+ByteConverter(1500).formatWith('0.0 u'); // "1.5 KB"
+ByteConverter(1500).formatWith('0 U', options: const ByteFormatOptions(fullForm: true)); // e.g., "1 kilobytes"
+ByteConverter(1500).formatWith('0000 u', options: const ByteFormatOptions(forceUnit: 'KB', fixedWidth: 4)); // zero-padded pattern is ignored; fixedWidth controls padding
+// Explicit sign with pattern token 'S'
+ByteConverter(1500).formatWith('S0.0 u', options: const ByteFormatOptions(signed: true)); // "+1.5 KB"
 ```
 
 ## Locale-aware formatting (NEW in 2.3.0)
@@ -107,6 +166,53 @@ void main() {
   disableByteConverterIntl();
 }
 ```
+
+### Lightweight number formatter (no-intl)
+
+If you don't want to pull in the `intl` package, you can opt into a tiny adapter that supports a small set of locales with correct decimal/grouping separators. It does not handle currency or advanced locale rules, but it's enough for humanized byte strings.
+
+```dart
+import 'package:byte_converter/byte_converter_lite.dart';
+
+void main() {
+  enableByteConverterLite();
+
+  final size = ByteConverter(12345678);
+
+  // English: dot decimal, comma grouping (force bytes to see grouping clearly)
+  print(size.toHumanReadableAuto(
+    locale: 'en',
+    forceUnit: 'B',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+    useGrouping: true,
+  )); // e.g., "12,345,678 B"
+
+  // German: comma decimal, dot grouping
+  print(size.toHumanReadableAuto(
+    locale: 'de-DE',
+    precision: 2,
+  )); // e.g., "12,35 MB"
+
+  // French: comma decimal, space grouping
+  print(size.toHumanReadableAuto(
+    locale: 'fr',
+    forceUnit: 'B',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  )); // e.g., "12 345 678 B"
+
+  disableByteConverterLite();
+}
+```
+
+Supported base locales: `en`, `de`, `fr`, `es`, `pt`, `ja`, `zh`, `ru`. Unknown locales fall back to English.
+
+Notes:
+
+- Honors `minimumFractionDigits` / `maximumFractionDigits` and `useGrouping`.
+- When `locale` is not supplied, default ASCII formatting is used.
+- This adapter only affects number formatting; unit names still use the localized unit-name maps and `fullForm` behavior.
 
 ### Built-in localized unit names
 

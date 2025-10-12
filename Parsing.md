@@ -4,7 +4,7 @@ Parse user input and strings into concrete converters and rates. Parsing is robu
 
 ## Sizes
 
-```dart
+````dart
 // SI (decimal) default
 final a = ByteConverter.parse('1.5 GB');
 
@@ -21,8 +21,26 @@ final d = ByteConverter.parse('1.5 megabytes');
 final e = ByteConverter.parse('10 megabits');
 
 // Locale-aware: NBSP, underscore, comma as decimal
+
+### Locale-aware parsing (parseLocalized)
+
+Use localized unit names and localized number forms (e.g., commas as decimals) without enabling Intl:
+
+```dart
+disableDefaultLocalizedUnitNames();
+registerLocalizedUnitNames('xx', {'KB': 'kilox', 'B': 'bytex'});
+registerLocalizedSynonyms('xx', {'xk': 'KB', 'byte': 'B'});
+
+final r = parseLocalized('1,5 kilox', locale: 'xx'); // -> 1.5 KB
+print(r.value!.toHumanReadableAuto(forceUnit: 'KB')); // 1.5 KB
+
+enableDefaultLocalizedUnitNames();
+````
+
+Fallback resolution: fr-FR → fr → en (if defaults are enabled).
 final f = ByteConverter.parse('1\u00A0234,56 KB');
-```
+
+````
 
 ## Big sizes
 
@@ -31,7 +49,7 @@ final big = BigByteConverter.parse('1.2 GiB',
   standard: ByteStandard.iec,
   rounding: RoundingMode.floor,
 );
-```
+````
 
 Rounding modes: `floor`, `ceil`, `round` (applies when the fractional value converts to bytes).
 
@@ -55,6 +73,27 @@ final r3 = DataRate.parse('1 KiB/s', standard: ByteStandard.iec); // throws in S
 ```
 
 Errors are thrown for invalid formats or units inconsistent with selected standard.
+
+### Strict bits parsing
+
+When `strictBits: true`, fractional bit inputs are rejected (both simple literals and within expressions):
+
+```dart
+ByteConverter.tryParse('1.5 Mb', strictBits: true).isSuccess; // false
+ByteConverter.tryParse('2 Mb', strictBits: true).isSuccess;   // true
+
+// Expressions
+ByteConverter.tryParse('1.5 Mb + 1 Mb', strictBits: true).isSuccess; // false
+```
+
+### Expressions support
+
+You can add/subtract/multiply/divide values; parentheses are supported. Rate literals like `/s`, `ps`, and spelled-out `/ second` are treated as units, not division operators.
+
+```dart
+ByteConverter.parse('(1 GiB + 512 MiB)');
+DataRate.parse('(100 Mbps + 50 Mbps) / 2');
+```
 
 ## Safe parsing with tryParse (NEW in 2.3.0)
 

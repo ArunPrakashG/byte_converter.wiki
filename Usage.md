@@ -93,7 +93,7 @@ final big = BigByteConverter.parse('2 YiB / 4 + 128 GiB');
 
 ## Transfer planning
 
-```dart
+````dart
 final plan = ByteConverter.parse('2 GB').estimateTransfer(
   DataRate.parse('120 Mbps'),
   elapsed: const Duration(minutes: 1),
@@ -102,7 +102,29 @@ final plan = ByteConverter.parse('2 GB').estimateTransfer(
 print(plan.percentComplete);   // progress fraction as percent
 print(plan.remainingDuration); // Duration
 print(plan.etaString());       // friendly ETA string
-```
+}
+
+### Variable schedules, throttle, and pause/resume
+
+```dart
+final plan = ByteConverter.parse('10 MB').estimateTransfer(
+  DataRate.megaBytesPerSecond(1),
+);
+
+plan
+  ..addRateWindow(RateWindow(rate: DataRate.megaBytesPerSecond(1), duration: const Duration(seconds: 10)))
+  ..addRateWindow(RateWindow(rate: DataRate.megaBytesPerSecond(3), duration: const Duration(seconds: 10)))
+  ..setThrottle(0.5);
+
+print(plan.estimatedTotalDuration); // ETA from weighted average * throttle
+print(plan.remainingDuration);
+
+plan.pause();
+// while paused, remaining/ETA are null
+plan.resume();
+````
+
+````
 
 ## Storage profiles
 
@@ -118,7 +140,7 @@ final payload = ByteConverter.parse('1500 KB');
 final aligned = payload.roundToProfile(profile, alignment: 'object');
 print(aligned.asBytes());
 print(payload.alignmentSlack(profile, alignment: 'object').asBytes());
-```
+````
 
 ## Byte statistics
 
@@ -136,6 +158,13 @@ for (final bucket in histogram.buckets) {
   print('${bucket.upperBound ?? '∞'} => ${bucket.count}');
 }
 ```
+
+### Streaming quantiles: P² vs TDigest
+
+- Use P² (default `StreamingQuantiles([...])`) when you want a tiny-memory estimator and good speed; best for stationary distributions and a few quantiles.
+- Use TDigest (`StreamingQuantiles.tDigest(compression: 200)`) when you need better tail accuracy and many quantiles across varied distributions.
+- P² initializes from a small buffer and then updates online; TDigest maintains compressed centroids and interpolates between them.
+- Benchmarks: see `tool/bench/bench.dart` for throughput and accuracy comparisons.
 
 ## BigDataRate
 

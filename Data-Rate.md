@@ -42,3 +42,42 @@ final t = rate.transferTimeForBytes(file.asBytes().toDouble());
 ```
 
 Edge cases and large IEC units (PiB/s, EiB/s, ZiB/s, YiB/s) are supported when using the IEC standard.
+
+## Time-base formatting
+
+You can format per millisecond, minute, or hour using the `per` option:
+
+```dart
+final r = DataRate.megaBitsPerSecond(200);
+print(r.toHumanReadableAuto(per: 'ms'));  // "200 Mb/ms"
+print(r.toHumanReadableAuto(per: 'min')); // "12.0 Gb/min"
+print(r.toHumanReadableAuto(per: 'h'));   // "720 Gb/h"
+// Fixed-width alignment of the numeric portion (unit unchanged)
+print(r.toHumanReadableAuto(per: 'min', fixedWidth: 6)); // e.g., "  12.0 Gb/min"
+```
+
+### CLI examples
+
+Use the `bytec` CLI to format rates with time bases and fixed width:
+
+```bash
+# Seconds (default)
+bytec rate "200 Mb/s"
+
+# Per minute and hour
+bytec rate "200 Mb/s" --per min
+bytec rate "200 Mb/s" --per h
+
+# Fixed-width padding of numeric portion for alignment
+bytec rate "200 Mb/s" --per min --fixed-width 6
+
+# Bytes instead of bits
+bytec rate "12.5 MB/s" --bytes --per min --fixed-width 8
+```
+
+## OS parsing adapters
+
+```dart
+final fromLs  = OSParsingModes.parseLinuxHuman('1.1K');  // 1024-based, e.g., ~1126 B
+final fromGci = OSParsingModes.parseWindowsShort('20MB'); // 1000-based, 20,000,000 B
+```

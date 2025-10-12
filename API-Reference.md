@@ -104,6 +104,23 @@ This summarizes the primary surface area. For full details, see code and tests.
   - Properties: `isSuccess`, `value`, `originalInput`, `normalizedInput`, `detectedUnit`, `isBitInput`, `parsedNumber`, `error`
   - `ParseError` with `message`, `position`, `exception`
 
+### Streaming quantiles
+
+- Factories:
+  - `StreamingQuantiles(List<double> quantiles)` — default P² estimator (low memory, fast; good for a few quantiles on mostly stationary data)
+  - `StreamingQuantiles.tDigest({int compression = 200})` — TDigest estimator (better tail behavior and multi-quantile accuracy; slightly higher overhead)
+- Methods:
+  - `add(Object? value)` — stream values (supports `double`, `num`, `ByteConverter`, `BigByteConverter`, `BigInt` via conversion)
+  - `estimate(double percentile)` — percentile in 0..100
+- Tradeoffs:
+  - P² uses 5-marker updates per target quantile; tiny footprint, fastest
+  - TDigest maintains compressed centroids and interpolates; more accurate in tails and across many quantiles
+
+### Interop adapters
+
+- `OSParsingModes.parseLinuxHuman(String input) -> ParseResult<ByteConverter>`
+- `OSParsingModes.parseWindowsShort(String input) -> ParseResult<ByteConverter>`
+
 ## Localization helpers (NEW in 2.3.0)
 
 From `byte_converter_intl.dart`:
@@ -116,3 +133,5 @@ From `byte_converter.dart`:
 - `registerLocalizedUnitNames(String locale, Map<String, String> names)` - Register custom unit translations
 - `clearLocalizedUnitNames(String locale)` - Clear custom translations
 - `localizedUnitName(String symbol, {String? locale})` - Look up localized unit name
+- `resolveLocalizedUnitSymbol(String token, {String? locale})` - Reverse map localized tokens to canonical unit symbols
+- `disableDefaultLocalizedUnitNames()` / `enableDefaultLocalizedUnitNames()` - Tree-shakable toggles for built-in localized names
