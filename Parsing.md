@@ -47,7 +47,7 @@ final f = ByteConverter.parse('1\u00A0234,56 KB');
 ```dart
 final big = BigByteConverter.parse('1.2 GiB',
   standard: ByteStandard.iec,
-  rounding: RoundingMode.floor,
+  rounding: ByteRoundingMode.floor,
 );
 ````
 

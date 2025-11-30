@@ -8,11 +8,10 @@ Real-world snippets using byte_converter.
 import 'package:byte_converter/byte_converter.dart';
 
 Duration estimateDownload(String sizeText, double mbps) {
-  // Parse size and convert to bytes
   final size = ByteConverter.parse(sizeText); // e.g., "1.5 GB"
-  // Convert Mbps -> bits per second
   final rate = DataRate.megaBitsPerSecond(mbps);
-  return rate.transferTimeForBytes(size.asBytes().toDouble());
+  // Using rate namespace (recommended)
+  return size.rate.transferTime(rate);
 }
 
 void main() {
@@ -25,13 +24,14 @@ void main() {
 
 ```dart
 final c = ByteConverter.parse('1536 KB');
-final text = c.toHumanReadableAuto(
-  separator: ',',
+
+// Using namespace API (recommended)
+final text = c.display.auto(
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
   forceUnit: 'MB',
 );
-// => "1,5 MB"
+// => "1.5 MB"
 ```
 
 ## Parse user input robustly
@@ -53,7 +53,7 @@ print(r.isBig ? 'Big' : 'Normal');
 
 ```dart
 String toMB(num bytes) => ByteConverter(bytes.toDouble())
-    .toHumanReadable(SizeUnit.MB, precision: 0); // no decimals
+    .display.inUnit(SizeUnit.MB, precision: 0); // no decimals
 ```
 
 ## Data rate: force unit and signed notation
@@ -67,7 +67,8 @@ final text = r.toHumanReadableAuto(
   maximumFractionDigits: 1,
   signed: true,
 );
-// => "+1920,0Mb/s" when separator is ','
+// => "+1920.0Mb/s"
+```
 ```
 
 ---
@@ -229,3 +230,142 @@ final es = file.toHumanReadableAuto(
 If you get a `FormatException` like unknown units, match the `standard` to your input or use full-form units.
 
 [[images/parsing-error.svg]]
+
+---
+
+## Display storage usage with progress bar
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void showStorageUsage(double usedBytes, double totalBytes) {
+  final used = ByteConverter(usedBytes);
+  final total = ByteConverter(totalBytes);
+  
+  print('Storage: ${used.toHumanReadableAuto()} / ${total.toHumanReadableAuto()}');
+  print(used.compare.percentageBar(total, width: 20));
+  print('${used.compare.percentOf(total).toStringAsFixed(1)}% used');
+}
+
+// Output:
+// Storage: 75 GB / 100 GB
+// ███████████████░░░░░
+// 75.0% used
+```
+
+## Accessible file size announcements
+
+```dart
+void announceFileSize(ByteConverter size) {
+  // For screen readers
+  print(size.accessibility.screenReader());
+  // "one point five megabytes"
+  
+  // For ARIA labels
+  print('<span aria-label="${size.accessibility.ariaLabel}">');
+  // <span aria-label="File size: 1.5 megabytes">
+}
+```
+
+## Track download progress with relative time
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void showProgress(Duration elapsed, Duration total) {
+  final remaining = total - elapsed;
+  
+  print('Elapsed: ${elapsed.relative}');
+  print('Remaining: ${remaining.fromNow}');
+  print(RelativeTime.progress(elapsed, total));
+  // "2m / 5m (40%)"
+}
+```
+
+## Validate upload against service limits
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+bool canUploadToGithub(ByteConverter fileSize) {
+  final result = ByteValidation.validate(
+    fileSize,
+    maxSize: ByteConstants.githubFileSizeLimit,
+  );
+  
+  if (!result.isValid) {
+    print('Error: ${result.message}');
+    return false;
+  }
+  return true;
+}
+
+// Usage
+final file = ByteConverter.fromMegaBytes(150);
+if (!canUploadToGithub(file)) {
+  print('File too large for GitHub (max 100 MB)');
+}
+```
+
+## Format large numbers with SI prefixes
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void displayMetrics(int requests, int latencyNs) {
+  print('Requests: ${SINumber.humanize(requests)}');      // "1.5M"
+  print('Latency: ${SINumber.humanize(latencyNs, unit: 's')}'); // "150µs"
+}
+```
+
+## Show file rankings with ordinals
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void showRanking(List<(String, ByteConverter)> files) {
+  files.sort((a, b) => b.$2.bytes.compareTo(a.$2.bytes));
+  
+  for (var i = 0; i < files.length; i++) {
+    final (name, size) = files[i];
+    print('${(i + 1).ordinal}: $name (${size.toHumanReadableAuto()})');
+  }
+}
+
+// Output:
+// 1st: video.mp4 (1.5 GB)
+// 2nd: archive.zip (500 MB)
+// 3rd: document.pdf (2.5 MB)
+```
+
+## Track bandwidth over time
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+final accumulator = BandwidthAccumulator();
+
+void onDataReceived(int bytes) {
+  accumulator.add(ByteConverter(bytes.toDouble()));
+  
+  print('Total: ${accumulator.total.toHumanReadableAuto()}');
+  print('Average: ${accumulator.average.toHumanReadableAuto()}');
+  print('Peak: ${accumulator.peak.toHumanReadableAuto()}');
+}
+```
+
+## Display size changes with deltas
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+void showSizeChange(double beforeBytes, double afterBytes) {
+  final delta = SizeDelta(beforeBytes, afterBytes);
+  
+  print(NegativeByteFormatter.formatComparison(beforeBytes, afterBytes));
+  // "1 GB → 750 MB (-250 MB, -25.0%)"
+  
+  print(NegativeByteFormatter.formatWithArrow(delta.difference));
+  // "↓ 250 MB"
+}
+```

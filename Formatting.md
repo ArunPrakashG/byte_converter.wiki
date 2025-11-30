@@ -1,6 +1,25 @@
 # Formatting 🎛️
 
-Formatting is powered by `toHumanReadable(...)`, `toHumanReadableAuto(...)`, and the reusable `ByteFormatOptions`.
+Formatting is powered by the **display namespace** (recommended) or the legacy `toHumanReadable(...)` / `toHumanReadableAuto(...)` methods.
+
+## Namespace API (Recommended)
+
+```dart
+final img = ByteConverter.fromMegaBytes(1536); // 1.5 GB
+
+// Auto-scale formatting
+img.display.auto();                           // "1.5 GB"
+img.display.auto(standard: ByteStandard.iec); // "1.43 GiB"
+
+// Specialized formats
+img.display.fuzzy();       // "about 1.5 GB"
+img.display.scientific();  // "1.5 × 10⁹ B"
+img.display.gnu();           // "1.5G"
+img.display.compound();    // "1 GB 536 MB"
+
+// Specific unit
+img.display.inUnit(SizeUnit.megaBytes);  // "1536 MB"
+```
 
 ## ByteFormatOptions
 

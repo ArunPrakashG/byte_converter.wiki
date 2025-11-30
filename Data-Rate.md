@@ -5,9 +5,13 @@
 ## Create
 
 ```dart
-const r0 = DataRate.bitsPerSecond(0);
+const r0 = DataRate.zero;
 final r1 = DataRate.megaBitsPerSecond(100); // 100 Mb/s
 final r2 = DataRate.kibiBytesPerSecond(2);  // 2 KiB/s
+
+// Parse from string
+final r3 = DataRate.parse('100 Mbps');
+final r4 = DataRate.parse('12.5 MB/s');
 ```
 
 ## Format
@@ -38,6 +42,12 @@ final p2 = DataRate.parse('100 kibps', standard: ByteStandard.iec);
 ```dart
 final file = ByteConverter.fromMegaBytes(1500);
 final rate = DataRate.megaBitsPerSecond(100);
+
+// Using rate namespace (recommended)
+final duration = file.rate.transferTime(rate);
+print(duration); // Duration
+
+// Legacy method
 final t = rate.transferTimeForBytes(file.asBytes().toDouble());
 ```
 
@@ -76,6 +86,11 @@ bytec rate "12.5 MB/s" --bytes --per min --fixed-width 8
 ```
 
 ## OS parsing adapters
+
+> **Note:** `OSParsingModes` requires the full import:
+> ```dart
+> import 'package:byte_converter/byte_converter_full.dart';
+> ```
 
 ```dart
 final fromLs  = OSParsingModes.parseLinuxHuman('1.1K');  // 1024-based, e.g., ~1126 B

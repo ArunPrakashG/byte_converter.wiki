@@ -2,12 +2,35 @@
 
 This summarizes the primary surface area. For full details, see code and tests.
 
+## Import Options
+
+| Import                     | Contents                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `byte_converter.dart`      | Core: `ByteConverter`, `DataRate`, `BigByteConverter`, namespaces, extensions                |
+| `byte_converter_full.dart` | All: `ByteStats`, `TDigest`, `StreamInstrumentation`, `InteropAdapters`, `FormatterSnapshot` |
+| `byte_converter_intl.dart` | Localization with `intl` package                                                             |
+| `byte_converter_lite.dart` | Lightweight, no `intl` dependency                                                            |
+
+## Namespaces (Recommended API)
+
+```dart
+final size = ByteConverter.fromGigaBytes(1.5);
+
+size.display      // ByteDisplayOptions - auto(), fuzzy(), scientific(), gnu(), compound()
+size.storage      // StorageNamespace - sectors, blocks, roundToSector(), roundToProfile()
+size.rate         // NetworkRate - bitsPerSecond, transferTime(), downloadTime()
+size.compare      // ByteComparison - percentOf(), percentageBar(), ratio(), clamp()
+size.accessibility // ByteAccessibility - screenReader(), ariaLabel
+size.output       // ByteOutputFormats - asMap, asJson(), asArray
+size.bitOps       // BitOperations - totalBits, isPowerOfTwo, toHexString()
+```
+
 ## Enums
 
 - `SizeUnit { PB, TB, GB, MB, KB, B }`
 - `BigSizeUnit { YB, ZB, EB, PB, TB, GB, MB, KB, B }`
 - `ByteStandard { si, iec, jedec }`
-- `RoundingMode { floor, ceil, round }`
+- `ByteRoundingMode { floor, ceil, round, halfUp, halfDown, halfEven, truncate }`
 
 ## ByteConverter
 
