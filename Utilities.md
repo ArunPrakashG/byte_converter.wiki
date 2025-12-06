@@ -16,6 +16,7 @@ The `byte_converter` library provides a rich set of utility classes and extensio
 - [Comparison Namespace](#comparison-namespace)
 - [Accessibility Namespace](#accessibility-namespace)
 - [Bit Operations](#bit-operations)
+- [Byte Division](#byte-division)
 - [Bandwidth Accumulator](#bandwidth-accumulator)
 - [Byte Constants](#byte-constants)
 - [Byte Validation](#byte-validation)
@@ -41,6 +42,7 @@ size.output         // ByteOutputFormats - array, map, JSON outputs
 size.compare        // ByteComparison - percentages, ratios, clamping
 size.accessibility  // ByteAccessibility - screen reader, ARIA labels
 size.bitOps         // BitOperations - bit-level inspection and manipulation
+size.divide         // ByteDivision - split, distribute, modulo operations
 ```
 
 ---
@@ -257,6 +259,112 @@ print(size.bitOps.toHexString());     // "3E8"
 print(size.bitOps.isAlignedTo(4096)); // true if aligned to 4KB
 print(size.bitOps.alignTo(4096));     // Align to 4KB boundary
 print(size.bitOps.alignDownTo(4096)); // Round down to 4KB boundary
+```
+
+### CPU Cache Line Alignment
+
+Align sizes to CPU cache line boundaries for performance optimization.
+
+```dart
+final size = ByteConverter(1000);
+
+// L1 cache alignment (typically 64 bytes)
+final l1Aligned = size.bitOps.alignToL1CacheLine();
+print(l1Aligned.bytes); // 1024 (next 64-byte boundary)
+print(size.bitOps.isL1CacheAligned); // false
+
+// L2 cache alignment (typically 128 bytes)
+final l2Aligned = size.bitOps.alignToL2CacheLine();
+print(size.bitOps.isL2CacheAligned); // false
+
+// L3 cache alignment (typically 256 bytes)
+final l3Aligned = size.bitOps.alignToL3CacheLine();
+print(size.bitOps.isL3CacheAligned); // false
+
+// Check alignment slack
+print(size.bitOps.l1AlignmentSlack.bytes); // 24 bytes to next boundary
+```
+
+---
+
+## Byte Division
+
+Split and distribute byte values into chunks or parts.
+
+```dart
+final size = ByteConverter.fromMegaBytes(100);
+
+// Split into fixed-size chunks
+final chunks = size.divide.split(ByteConverter.fromMegaBytes(25));
+print(chunks.count);           // 4
+print(chunks.chunkSize.megaBytes); // 25.0
+print(chunks.remainder.bytes); // 0
+
+// Uneven split with remainder
+final file = ByteConverter.fromMegaBytes(105);
+final parts = file.divide.split(ByteConverter.fromMegaBytes(25));
+print(parts.count);            // 4 full chunks
+print(parts.remainder.megaBytes); // 5.0 MB remainder
+
+// Distribute evenly across N parts
+final distributed = size.divide.distribute(3);
+print(distributed.length);     // 3
+print(distributed[0].megaBytes); // ~33.33 MB each
+print(distributed[1].megaBytes); // ~33.33 MB each
+print(distributed[2].megaBytes); // ~33.34 MB (includes remainder)
+
+// Modulo and padding calculations
+final boundary = ByteConverter.fromKiloBytes(4); // 4KB boundary
+print(size.divide.modulo(boundary).bytes); // Remainder when divided by 4KB
+print(size.divide.paddingTo(boundary).bytes); // Bytes needed to reach next 4KB boundary
+
+// Check if evenly divisible
+print(size.divide.isDivisibleBy(ByteConverter.fromMegaBytes(25))); // true
+print(size.divide.isDivisibleBy(ByteConverter.fromMegaBytes(30))); // false
+```
+
+### ChunkDivision Result
+
+The `split()` method returns a `ChunkDivision` object with detailed information:
+
+```dart
+final result = ByteConverter.fromGigaBytes(1).divide.split(
+  ByteConverter.fromMegaBytes(256)
+);
+
+print(result.count);           // Number of full chunks
+print(result.chunkSize);       // Size of each chunk
+print(result.totalSize);       // Original size
+print(result.remainder);       // Leftover bytes
+print(result.hasRemainder);    // true if remainder > 0
+
+// Iterate through chunks
+for (int i = 0; i < result.count; i++) {
+  final chunk = result.getChunk(i);
+  print('Chunk $i: ${chunk.display.auto()}');
+}
+```
+
+### ByteDistribution Result
+
+The `distribute()` method returns a list with smart remainder handling:
+
+```dart
+final parts = ByteConverter.fromMegaBytes(100).divide.distribute(3);
+
+// First parts get floor division
+print(parts[0].megaBytes); // 33.33...
+print(parts[1].megaBytes); // 33.33...
+
+// Last part includes any remainder
+print(parts[2].megaBytes); // 33.34... (slightly larger)
+
+// All parts sum to original
+final sum = parts.fold(
+  ByteConverter(0),
+  (prev, element) => prev + element,
+);
+print(sum.megaBytes); // 100.0
 ```
 
 ---

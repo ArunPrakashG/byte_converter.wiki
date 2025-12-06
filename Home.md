@@ -7,9 +7,10 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 • Parse strings like "1.5 GB", "2GiB", or "100 Mbps"
 • BigInt support for ultra‑large values (YB, ZiB…)
 • Extensions on int/double/BigInt for fluent usage
-• Namespace APIs for display, comparison, accessibility, and more
+• Namespace APIs for display, comparison, accessibility, bit operations, and byte division
+• Advanced utilities: bandwidth tracking, cache alignment, pluralization
 
-— Latest version: 2.5.0 — SDK: Dart >= 3.0.0
+— Latest version: 2.6.0 — SDK: Dart >= 3.0.0
 
 ## 🔗 Quick links
 

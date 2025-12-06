@@ -22,7 +22,8 @@ size.rate         // NetworkRate - bitsPerSecond, transferTime(), downloadTime()
 size.compare      // ByteComparison - percentOf(), percentageBar(), ratio(), clamp()
 size.accessibility // ByteAccessibility - screenReader(), ariaLabel
 size.output       // ByteOutputFormats - asMap, asJson(), asArray
-size.bitOps       // BitOperations - totalBits, isPowerOfTwo, isAlignedTo(), alignTo(), alignDownTo(), toHexString()
+size.bitOps       // BitOperations - totalBits, isPowerOfTwo, cache alignment, hex/binary
+size.divide       // ByteDivision - split(), distribute(), modulo(), paddingTo()
 ```
 
 ## Enums
@@ -231,6 +232,64 @@ See [[Utilities]] → Network Overhead for examples.
 - Extensions on `ByteConverter` and `BigByteConverter`: `.deltaTo(...)`, `.deltaFrom(...)`, `.formatSigned(showPlus: true)`
 
 See [[Utilities]] → Negative Values for detailed examples.
+
+## Byte Division (NEW in 2.6.0)
+
+- `ByteDivisionNamespace` accessible via `size.divide`
+- Methods:
+  - `split(ByteConverter chunkSize) -> ChunkDivision` — divide into fixed-size chunks
+  - `distribute(int numParts) -> List<ByteConverter>` — evenly distribute across N parts
+  - `modulo(ByteConverter boundary) -> ByteConverter` — remainder when divided
+  - `paddingTo(ByteConverter boundary) -> ByteConverter` — bytes needed to reach boundary
+  - `isDivisibleBy(ByteConverter divisor) -> bool` — check if evenly divisible
+- `ChunkDivision` result object:
+  - `count` — number of full chunks
+  - `chunkSize` — size of each chunk
+  - `totalSize` — original size
+  - `remainder` — leftover bytes
+  - `hasRemainder` — true if remainder > 0
+  - `getChunk(int index) -> ByteConverter` — get specific chunk
+
+## Bandwidth Accumulator (NEW in 2.6.0)
+
+- `BandwidthAccumulator()` — track bandwidth usage over time
+- Methods:
+  - `add(ByteConverter size)` — record a sample
+  - `record(ByteConverter size, DateTime timestamp)` — record with timestamp
+  - `reset()` — clear all samples
+- Properties:
+  - `total` — total bytes accumulated
+  - `average` — average size per sample
+  - `count` — number of samples
+  - `peakRate` — highest rate observed
+  - `averageRate` — average rate as DataRate
+  - `samples` — list of all samples with timestamps
+
+## Byte Pluralization (NEW in 2.6.0)
+
+- `BytePluralization.format(num count, String unit, {PluralizationOptions options})` — smart pluralization
+- `BytePluralization.optionsForLocale(String locale)` — get locale-specific rules
+- `BytePluralization.ruleForLocale(String locale)` — get pluralization rule
+- `PluralizationRule` enum: `standard`, `french`, `slavic`, `eastAsian`, `arabic`
+- Extensions on `num`: `.withUnit(String unit, {useCommas, locale})`
+
+## Byte Validation (NEW in 2.6.0)
+
+- `ByteValidator.isValid(String input)` — check if string is valid byte format
+- `ByteValidator.sanitize(String input)` — clean input for parsing
+- `ByteValidator.validateRange(ByteConverter size, {min, max})` — check range
+- `ByteValidator.validatePositive(ByteConverter size)` — ensure positive
+
+## Bit Operations Enhancements (NEW in 2.6.0)
+
+CPU Cache Line Alignment:
+- `alignToL1CacheLine()` — align to L1 cache (64 bytes)
+- `alignToL2CacheLine()` — align to L2 cache (128 bytes)
+- `alignToL3CacheLine()` — align to L3 cache (256 bytes)
+- `isL1CacheAligned`, `isL2CacheAligned`, `isL3CacheAligned` — check alignment
+- `l1AlignmentSlack`, `l2AlignmentSlack`, `l3AlignmentSlack` — bytes to next boundary
+
+## Localization
 
 From `byte_converter_intl.dart`:
 
