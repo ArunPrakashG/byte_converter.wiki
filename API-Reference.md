@@ -22,7 +22,7 @@ size.rate         // NetworkRate - bitsPerSecond, transferTime(), downloadTime()
 size.compare      // ByteComparison - percentOf(), percentageBar(), ratio(), clamp()
 size.accessibility // ByteAccessibility - screenReader(), ariaLabel
 size.output       // ByteOutputFormats - asMap, asJson(), asArray
-size.bitOps       // BitOperations - totalBits, isPowerOfTwo, toHexString()
+size.bitOps       // BitOperations - totalBits, isPowerOfTwo, isAlignedTo(), alignTo(), alignDownTo(), toHexString()
 ```
 
 ## Enums
@@ -123,9 +123,21 @@ size.bitOps       // BitOperations - totalBits, isPowerOfTwo, toHexString()
 
 - `parseByteSizeAuto(...) -> ParsedByteSize` with `ParsedNormal` and `ParsedBig`
 - `ByteFormatOptions` shared by sizes/rates formatters (includes `locale` and `useGrouping` in 2.3.0)
+- `ByteFormatOptions.per` for rate time base ('s', 'ms', 'min', 'h')
+- `NetworkOverhead.typicalFractionEthernetIpv4Tcp({int mtu = 1500}) -> double` — preset overhead fraction (~5.13% at MTU 1500)
+- `NetworkOverhead.effectiveRateEthernetIpv4Tcp(DataRate nominal, {int mtu = 1500}) -> DataRate` — preset effective payload rate
 - `ParseResult<T>` for non-throwing parse diagnostics (NEW in 2.3.0):
   - Properties: `isSuccess`, `value`, `originalInput`, `normalizedInput`, `detectedUnit`, `isBitInput`, `parsedNumber`, `error`
   - `ParseError` with `message`, `position`, `exception`
+
+### Pluralization (NEW)
+
+- `BytePluralization.format(num value, String unit, {PluralizationOptions options, String? plural}) -> String` — smart pluralization with locale-aware rules
+- `BytePluralization.unitFor(num value, String unit, {PluralizationOptions options}) -> String` — returns the correctly pluralized unit name
+- `BytePluralization.pluralize(String word) -> String` — basic pluralization (e.g., "byte" → "bytes")
+- Extensions: `int.withUnit('byte')`, `double.withUnit('megabyte', precision: 1)`
+
+See [[Utilities]] → Pluralization for examples and supported locales.
 
 ### Fast formatting helpers
 
@@ -139,6 +151,12 @@ Public fast-path formatters with minimal overhead for the most common scenarios.
 
 - `fastHumanizeSiBits(double bytes, {int precision = 2}) -> String`  
   Units: b, Kb, Mb, Gb, Tb
+
+- `fastHumanizeSiRateBytesPerSecond(double bytesPerSecond, {int precision = 2, String per = 's'}) -> String`  
+  Units: B/s, KB/s, MB/s, GB/s, TB/s; time base via `per` = 's'|'ms'|'min'|'h'
+
+- `fastHumanizeSiRateBitsPerSecond(double bitsPerSecond, {int precision = 2, String per = 's'}) -> String`  
+  Units: b/s, Kb/s, Mb/s, Gb/s, Tb/s; time base via `per` = 's'|'ms'|'min'|'h'
 
 ### Streaming quantiles
 
@@ -158,6 +176,61 @@ Public fast-path formatters with minimal overhead for the most common scenarios.
 - `OSParsingModes.parseWindowsShort(String input) -> ParseResult<ByteConverter>`
 
 ## Localization helpers (NEW in 2.3.0)
+## Network Overhead (NEW)
+
+Helpers for modeling protocol/link overhead and computing payload throughput:
+
+- `NetworkOverhead.fractionForPacket({ required int payloadBytes, int l2Bytes = 18, int l3Bytes = 20, int l4Bytes = 20, int preambleBytes = 8, int interframeGapBytes = 12 }) -> double`
+  - Returns fraction in [0,1] for overhead/(overhead+payload)
+  - Defaults approximate Ethernet + IPv4 + TCP base headers and wire overhead
+
+- `NetworkOverhead.effectiveRate(DataRate nominal, { double overheadFraction = 0.0 }) -> DataRate`
+  - Applies simple overhead fraction to obtain payload rate
+
+- `NetworkOverhead.effectiveRateForPacket(DataRate nominal, { int mtu = 1500, ... }) -> DataRate`
+  - Estimates payload rate using packet-level model (assumes full-size packets)
+
+- `TransferPlan.estimatedTotalDurationWithOverhead(double overheadFraction) -> Duration?`
+- `TransferPlan.remainingDurationWithOverhead(double overheadFraction) -> Duration?`
+  - Overhead-aware ETA helpers
+
+See [[Utilities]] → Network Overhead for examples.
+## Time & Number Helpers
+
+- Relative time formatting:
+  - `RelativeTime.format(Duration) -> String` — e.g., "2 hours"
+  - `RelativeTime.formatAgo(Duration) -> String` — e.g., "2 hours ago"
+  - `RelativeTime.formatFromNow(Duration) -> String` — e.g., "in 2 hours"
+  - Extensions on `Duration` and `DateTime`: `.ago`, `.fromNow`, `.relative`, `.humanRelative`, `.asCountdown`
+
+- Natural time delta:
+  - `NaturalTimeDelta(Duration).natural|precise|short|countdown` — friendly descriptions like "about 5 minutes"
+  - Extension: `Duration.natural`, `Duration.naturalPrecise`, `Duration.naturalShort`, `Duration.countdown`
+
+- SI number formatting:
+  - `SINumber.humanize(num, {precision=2, unit='', space=false}) -> String` — e.g., `1500000` → "1.5M"
+  - `SINumber.humanizeFull(num) -> String` — e.g., "1.5 mega"
+  - `SINumber.engineering(num, {precision=2}) -> String` — e.g., "1.5 × 10³"
+  - `SINumber.parse(String) -> double?` — e.g., "1.5M" → `1500000.0`
+  - Extensions on `num`: `.si`, `.toSI(...)`, `.engineering`
+
+- Ordinal numbers:
+  - `ByteOrdinal.format(int) -> String` — e.g., `21` → "21st"
+  - `ByteOrdinal.getSuffix(int) -> String` — e.g., `42` → "nd"
+  - `ByteOrdinal.toWords(int) -> String` — e.g., `1` → "first"
+  - Extensions on `int`: `.ordinal`, `.ordinalSuffix`, `.ordinalWords`
+
+## Negative Values & Deltas
+
+- `NegativeByteFormatter.format(double bytes, {NegativeValueOptions options, int decimals=2}) -> String` — display styles for decreases/increases
+- `NegativeByteFormatter.formatDelta(SizeDelta, {NegativeValueOptions options, int decimals=2}) -> String`
+- `NegativeByteFormatter.formatComparison(double fromBytes, double toBytes, {int decimals=2, bool showPercentage=true}) -> String`
+- `NegativeByteFormatter.formatWithArrow(double bytes, {int decimals=2}) -> String` — "↑ 488.28 KB" / "↓ 488.28 KB"
+- `NegativeValueOptions` presets: `defaults`, `parentheses`, `verbose`, `delta`
+- `SizeDelta(from, to)` with helpers: `difference`, `absoluteDifference`, `isIncrease|isDecrease|isUnchanged`, `percentageChange`, `percentageChangeFormatted`, `format()`
+- Extensions on `ByteConverter` and `BigByteConverter`: `.deltaTo(...)`, `.deltaFrom(...)`, `.formatSigned(showPlus: true)`
+
+See [[Utilities]] → Negative Values for detailed examples.
 
 From `byte_converter_intl.dart`:
 

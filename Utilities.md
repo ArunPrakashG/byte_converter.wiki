@@ -23,6 +23,7 @@ The `byte_converter` library provides a rich set of utility classes and extensio
 - [Number Formatting](#number-formatting)
 - [Negative Values](#negative-values)
 - [Pluralization](#pluralization)
+- [Network Overhead](#network-overhead)
 
 ---
 
@@ -253,7 +254,9 @@ print(size.bitOps.toBinaryString());  // "11111010000..."
 print(size.bitOps.toHexString());     // "3E8"
 
 // Alignment
-print(size.bitOps.alignTo(4096));  // Align to 4KB boundary
+print(size.bitOps.isAlignedTo(4096)); // true if aligned to 4KB
+print(size.bitOps.alignTo(4096));     // Align to 4KB boundary
+print(size.bitOps.alignDownTo(4096)); // Round down to 4KB boundary
 ```
 
 ---
@@ -669,6 +672,69 @@ print(2.345.withUnit('gigabyte', precision: 1)); // "2.3 gigabytes"
 ```
 
 ---
+
+## Network Overhead
+
+Model protocol/link overhead to estimate effective payload throughput and realistic ETAs.
+
+### Packet Overhead Fraction
+
+Estimate the fraction of overhead vs payload for a single packet:
+
+```dart
+import 'package:byte_converter/byte_converter.dart';
+
+// MTU=1500, Ethernet(18), IPv4(20), TCP(20), preamble(8), IFG(12)
+final fraction = NetworkOverhead.fractionForPacket(payloadBytes: 1442);
+// ~ 78 / 1520 ≈ 0.0513
+```
+
+### Effective Payload Rate
+
+Apply a simple overhead fraction to a nominal data rate:
+
+```dart
+final nominal = DataRate.megaBitsPerSecond(100);  // 100 Mb/s
+final payload = NetworkOverhead.effectiveRate(nominal, overheadFraction: 0.1);
+print(payload.toHumanReadableAuto()); // ~90 Mb/s
+```
+
+Compute payload rate using a packet-level model (assumes full-size packets):
+
+```dart
+final nominal = DataRate.gigaBitsPerSecond(1);  // 1 Gb/s
+final payload = NetworkOverhead.effectiveRateForPacket(nominal);
+print(payload.toHumanReadableAuto()); // ~0.95 Gb/s
+```
+
+### Presets
+
+Convenience helpers for common stacks:
+
+```dart
+// Typical Ethernet + IPv4 + TCP
+final fraction = NetworkOverhead.typicalFractionEthernetIpv4Tcp(mtu: 1500);
+final nominal  = DataRate.gigaBitsPerSecond(1);
+final payload  = NetworkOverhead.effectiveRateEthernetIpv4Tcp(nominal, mtu: 1500);
+```
+
+### Overhead-Aware TransferPlan
+
+Estimate ETAs with an overhead fraction:
+
+```dart
+final total = ByteConverter.fromGigaBytes(1);          // 1 GB
+final rate  = DataRate.megaBytesPerSecond(100);        // 100 MB/s nominal
+final plan  = total.estimateTransfer(rate);
+
+print(plan.estimatedTotalDuration);                    // ~10 s
+print(plan.estimatedTotalDurationWithOverhead(0.1));   // ~11.1 s
+```
+
+Notes:
+- Defaults approximate common Ethernet + IPv4 + TCP base headers with wire overhead (preamble + IFG).
+- For more precision, adjust header sizes and MTU to match your environment.
+
 
 ## Next Steps
 
