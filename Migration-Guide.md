@@ -1,5 +1,11 @@
 # Migration Guide
 
+- **To 3.1:** nothing was removed, but some results change. See "Results that change" in the [changelog](https://github.com/ArunPrakashG/byte_converter/blob/master/CHANGELOG.md).
+- **To 3.0:** the methods below marked deprecated are gone. The full old → new table is in the same changelog.
+- **From `filesize`:** use `ByteConverter(n).display.auto(standard: ByteStandard.jedec)`, which gives the same KB, MB and GB values.
+
+The rest of this page covers the move to 2.5.
+
 This guide helps you migrate from the old API to the new namespace-based API introduced in v2.5.0.
 
 ## Overview

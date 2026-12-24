@@ -4,78 +4,24 @@ This wiki summarizes changes. For authoritative release notes, see the repositor
 
 - GitHub: https://github.com/ArunPrakashG/byte_converter/blob/master/CHANGELOG.md
 
-## 2.6.0 (Latest)
+## 3.1.0 (Latest)
 
-### Added - New Utilities & Namespaces
+- New parser: about 50 times faster for a simple size, reads `10M`, `4Gi`, `1e3 KB` and units up to `QB`, rejects malformed numbers.
+- `1 GB + 512 MB` is 1,512,000,000 bytes, and JEDEC `TB` is 1024-based.
+- `locale:` works without setup for about 45 languages.
+- `parseLocalized` reads local separators and units, and fails instead of guessing.
+- Fixes for fraction digits, `1000 KB`, sizes above 2⁶³, bit operations on the web, transfer schedules and statistics.
 
-- **Byte Division** (`ByteDivisionNamespace`): Split and distribute bytes
-  - `split(chunkSize)` - Divide into fixed-size chunks
-  - `distribute(numParts)` - Evenly distribute across parts
-  - `modulo(boundary)` and `paddingTo(boundary)` for alignment
-- **Bit Operations Enhancements**: CPU cache line alignment
-  - `alignToL1CacheLine()`, `alignToL2CacheLine()`, `alignToL3CacheLine()`
-  - Cache alignment checks and slack calculations
-- **Network Overhead**: Protocol overhead calculation utilities
-- **Byte Pluralization**: Locale-aware pluralization with multiple rule sets
-- **Advanced Features**: BandwidthAccumulator, ByteAccessibility, ByteValidation
-- **Time Utilities**: NaturalTimeDelta, RelativeTime, Ordinal numbers
-- **Number Formatting**: SI number formatting for scientific notation
+See the repository changelog for the results that change.
 
-### Added - Parsing Enhancements
+## 3.0.0
 
-- Expression parsing for arithmetic operations (`"10MB + 5GB"`)
-- Forced humanization parsing for ambiguous formats
-- Duration parsing for time-to-data conversions
-- Improved error messages and edge case handling
+- Zero runtime dependencies: `byte_converter_intl.dart` is removed; plug `intl` in with `registerHumanizeNumberFormatter` (see Formatting).
+- Removed deprecated `ByteConverter` members; use the `display`, `storage`, `rate`, `output` namespaces.
+- Removed `RelativeTime`, `NaturalTimeDelta`, `SINumber`, `ByteOrdinal`; advanced helpers moved to `byte_converter_full.dart`.
+- Fixes: `999999` → `1 MB` (was `1000 KB`), IEC beyond TiB, `fromJson` with ints, large-value equality, `KiB`/`Mbit`/`1,234` parsing, singular full-form names.
 
-### Testing & Developer Experience
-
-- 200+ new test cases for namespaces and utilities
-- Better IDE autocomplete with namespace organization
-- Consistent API patterns across all features
-- Zero breaking changes - fully backward compatible
-
-### Package Structure
-
-- `byte_converter_full.dart` - All features including statistics
-- Better organization with modular parsing files
-
-## 2.5.0
-
-### Added - Namespace-Based API
-
-- **New `storage` namespace**: Access storage alignment utilities
-- **New `rate` namespace**: Access network rate utilities
-- **Enhanced `display` namespace**: New formatting methods
-- **Pluralization Utilities**: Smart pluralization for byte-related terms
-- Locale-aware pluralization support
-
-### Deprecated - Migration to Namespaces
-
-Various methods deprecated in favor of namespace-based alternatives. See full changelog for migration guide.
-
-## 2.4.2
-
-### Added / Improved
-
-- Package-wide public API documentation
-- Resolved all analyzer warnings
-
-## 2.4.1
-
-### Added / Improved
-
-- Compound mixed-unit formatting improvements
-- Locale-aware thousands separators
-- README polish and examples
-
-## 2.4.0
-
-### Added / Improved
-
-- Fixed-width alignment via `ByteFormatOptions.fixedWidth`
-- `includeSignInWidth` option for sign handling
-- Pattern formatting token `S` for explicit sign rendering
+See the repository changelog for the full migration table.
 
 ## 2.3.1
 

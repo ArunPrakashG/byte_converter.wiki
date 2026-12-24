@@ -1,51 +1,61 @@
-# Getting Started 🚀
+# Getting Started
 
-This package helps convert, format, and parse digital sizes and data rates with a clean Dart API.
+Welcome to **Byte Converter**! This library makes it easy to handle digital sizes (like KB, MB, GB) and data rates (like Mbps) in your Dart and Flutter applications.
 
-## Install
+Whether you are building a file manager, a download manager, or just need to display file sizes nicely, this package has you covered.
 
-Add to pubspec.yaml:
+## Installation
+
+Add the package to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  byte_converter: ^2.5.0
+  byte_converter: ^3.1.0
 ```
 
-Then run `dart pub get`.
+Then run the following command in your terminal:
 
-## Import Options
-
-```dart
-// Core functionality (most use cases)
-import 'package:byte_converter/byte_converter.dart';
-
-// Full library: statistics, streaming, interop adapters
-import 'package:byte_converter/byte_converter_full.dart';
-
-// Localization with intl package
-import 'package:byte_converter/byte_converter_intl.dart';
-
-// Lightweight (no intl dependency)
-import 'package:byte_converter/byte_converter_lite.dart';
+```bash
+dart pub get
 ```
 
-### What's in each import?
+## Quick Start
 
-| Import | Contents |
-|--------|----------|
-| `byte_converter.dart` | `ByteConverter`, `DataRate`, `BigByteConverter`, namespaces, extensions, `TransferPlan`, `StorageProfile` |
-| `byte_converter_full.dart` | Everything above + `ByteStats`, `TDigest`, `StreamInstrumentation`, `InteropAdapters`, `FormatterSnapshot` |
-| `byte_converter_intl.dart` | Full i18n with `intl` package number formatting |
-| `byte_converter_lite.dart` | Core features without `intl` dependency |
+Here is a simple example to get you up and running.
 
-## First steps
+1.  **Import the library:**
 
-```dart
-final img = ByteConverter.fromMegaBytes(5.5);
+    ```dart
+    import 'package:byte_converter/byte_converter.dart';
+    ```
 
-// Namespace API (recommended)
-print(img.display.auto());               // "5.5 MB"
-print(img.display.inUnit(SizeUnit.MB));  // "5.5 MB"
+2.  **Create a size and format it:**
+
+    ```dart
+    void main() {
+      // Create a size of 1024 bytes
+      final fileSize = ByteConverter(1024);
+
+      // Format it automatically (e.g., "1 KB")
+      print(fileSize.display.auto());
+    }
+    ```
+
+## Choosing the Right Import
+
+The library is modular, so you can import only what you need.
+
+| Import Path                                       | Best For...                                                                                  |
+| :------------------------------------------------ | :------------------------------------------------------------------------------------------- |
+| `package:byte_converter/byte_converter.dart`      | **Most Projects.** Includes core features like conversion, formatting, and data rates.       |
+| `package:byte_converter/byte_converter_lite.dart` | Not needed since 3.1: `locale:` works without it.                         |
+| `package:byte_converter/byte_converter_full.dart` | **Advanced Usage.** Adds statistics, streaming, bit operations, validation, accumulators, and interop adapters.              |
+
+## Next Steps
+
+- Check out the [Usage Guide](Usage) for more examples.
+- Learn about [Formatting](Formatting) options.
+- See how to [Parse Strings](Parsing) like "10 MB".
 
 // BigInt for massive values
 final big = BigByteConverter.fromYottaBytes(BigInt.from(2));
@@ -54,7 +64,8 @@ print(big.toHumanReadable(BigSizeUnit.YB)); // "2 YB"
 // Data rates
 final rate = DataRate.megaBitsPerSecond(100);
 print(rate.toHumanReadableAuto()); // "100 Mb/s"
-```
+
+````
 
 ## Namespace APIs
 
@@ -90,7 +101,7 @@ print(size.output.asJson()); // JSON string
 
 // Accessibility
 print(size.accessibility.screenReader()); // "one point five gigabytes"
-```
+````
 
 ## Standards
 
@@ -102,8 +113,8 @@ Use `ByteStandard.si | iec | jedec` for parsing/formatting choices.
 
 ## Next steps
 
-- [[Usage]] - Full usage examples
-- [[Formatting]] - Formatting options
-- [[Parsing]] - String parsing
-- [[Utilities]] - Display, comparison, accessibility utilities
-- [[Extensions]] - Fluent extensions on int/double/BigInt
+- [Usage](Usage) - Full usage examples
+- [Formatting](Formatting) - Formatting options
+- [Parsing](Parsing) - String parsing
+- [Utilities](Utilities) - Display, comparison, accessibility utilities
+- [Extensions](Extensions) - Fluent extensions on int/double/BigInt

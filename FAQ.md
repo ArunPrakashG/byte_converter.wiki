@@ -20,7 +20,7 @@ Use `useBytes: false` to format in bits, or pass a bit unit in `forceUnit` (e.g.
 
 ## Can I localize the decimal separator and spacing?
 
-Yes—use `separator` and `spacer`. You can also choose min/max fraction digits.
+Yes. Pass `locale: 'de'`, or set `separator` and `spacer` yourself. You can also choose min/max fraction digits.
 
 ## How do I parse inputs with words (e.g., "megabytes")?
 
@@ -30,4 +30,4 @@ Full-form unit names are supported and normalized under the hood.
 
 Use the provided VS Code tasks under Run Task → "Wiki: …" to pull/push changes.
 
-See also: [[Troubleshooting]] for common issues and fixes.
+See also: [Troubleshooting](Troubleshooting) for common issues and fixes.

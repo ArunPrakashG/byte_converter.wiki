@@ -10,7 +10,7 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 • Namespace APIs for display, comparison, accessibility, bit operations, and byte division
 • Advanced utilities: bandwidth tracking, cache alignment, pluralization
 
-— Latest version: 2.6.0 — SDK: Dart >= 3.0.0
+Latest version: 3.1.0. SDK: Dart >= 3.0.0
 
 ## 🔗 Quick links
 
@@ -28,6 +28,7 @@ Welcome to the byte_converter wiki! This is your guide to converting and formatt
 - 🧯 Troubleshooting → [[Troubleshooting]]
 - 🍳 Recipes → [[Recipes]]
 - 📝 Changelog → [[Changelog]]
+- 🔄 Upgrading → [[Migration-Guide]]
 
 ## 📦 Import Options
 
@@ -37,12 +38,6 @@ import 'package:byte_converter/byte_converter.dart';
 
 // Full library: statistics, streaming, interop adapters
 import 'package:byte_converter/byte_converter_full.dart';
-
-// Localization with intl package
-import 'package:byte_converter/byte_converter_intl.dart';
-
-// Lightweight (no intl dependency)
-import 'package:byte_converter/byte_converter_lite.dart';
 ```
 
 ## 🚀 Quick start
@@ -76,13 +71,13 @@ void main() {
 - Three standards: SI (kilo), IEC (kibi), and JEDEC (binary multipliers with KB, MB, GB symbols)
 - Flexible formatting: precision, spacing, full‑form names, min/max fraction digits, signed values, forceUnit, and locale-aware number formatting
 - **Namespace APIs** for display formats, comparisons, accessibility, and structured output
-- **9 built-in languages**: English, German, French, Spanish, Portuguese, Hindi, Japanese, Chinese, Russian
-- **Utility classes** for relative time, SI numbers, ordinals, validation, and bit operations
-- Powerful parsing resilient to spaces/commas/underscores with expression support (`"1 GB + 512 MB"`)
+- **Locales without `intl`**: number separators for about 45 languages, unit words for 9
+- **Utility classes** for validation, rounding and bit operations
+- Powerful parsing resilient to spaces/commas/underscores with expression support (`"1 GB + 512 MB"`) and short units (`"10M"`)
 - BigInt counterpart covers enormous numbers precisely with rounding controls
 - Convenient extensions for fluent usage: `10.gibiBytes`, `500.kiloBytes`, `BigInt.from(1).yottaBytes`, etc.
 
-> Version compatibility: This wiki targets byte_converter v2.5.0 (Dart SDK >= 3.0.0).
+> This wiki covers byte_converter 3.1.
 
 ## 📁 Export Structure
 
@@ -90,7 +85,6 @@ void main() {
 |--------|----------|
 | `byte_converter.dart` | Core: `ByteConverter`, `DataRate`, namespaces, extensions, `BigByteConverter` |
 | `byte_converter_full.dart` | All: `ByteStats`, `TDigest`, `StreamInstrumentation`, `InteropAdapters`, `FormatterSnapshot` |
-| `byte_converter_intl.dart` | Localization with `intl` package |
-| `byte_converter_lite.dart` | Lightweight, no `intl` dependency |
+| `byte_converter_lite.dart` | Not needed since 3.1: `locale:` works without it |
 
 Continue with [[Getting-Started]] to install and run your first snippets.

@@ -8,8 +8,7 @@ This summarizes the primary surface area. For full details, see code and tests.
 | -------------------------- | -------------------------------------------------------------------------------------------- |
 | `byte_converter.dart`      | Core: `ByteConverter`, `DataRate`, `BigByteConverter`, namespaces, extensions                |
 | `byte_converter_full.dart` | All: `ByteStats`, `TDigest`, `StreamInstrumentation`, `InteropAdapters`, `FormatterSnapshot` |
-| `byte_converter_intl.dart` | Localization with `intl` package                                                             |
-| `byte_converter_lite.dart` | Lightweight, no `intl` dependency                                                            |
+| `byte_converter_lite.dart` | Not needed since 3.1: `locale:` works without it                                          |
 
 ## Namespaces (Recommended API)
 
@@ -22,8 +21,7 @@ size.rate         // NetworkRate - bitsPerSecond, transferTime(), downloadTime()
 size.compare      // ByteComparison - percentOf(), percentageBar(), ratio(), clamp()
 size.accessibility // ByteAccessibility - screenReader(), ariaLabel
 size.output       // ByteOutputFormats - asMap, asJson(), asArray
-size.bitOps       // BitOperations - totalBits, isPowerOfTwo, cache alignment, hex/binary
-size.divide       // ByteDivision - split(), distribute(), modulo(), paddingTo()
+size.bitOps       // BitOperations - totalBits, isPowerOfTwo, isAlignedTo(), alignTo(), alignDownTo(), toHexString()
 ```
 
 ## Enums
@@ -45,12 +43,10 @@ size.divide       // ByteDivision - split(), distribute(), modulo(), paddingTo()
   - SI getters: `kiloBytes`, `megaBytes`, `gigaBytes`, `teraBytes`, `petaBytes`
   - IEC getters: `kibiBytes`, `mebiBytes`, `gibiBytes`, `tebiBytes`, `pebiBytes`
   - `+`, `-`, `*`, `/`, comparisons, `compareTo`
-  - Rounding: `roundToSector|Block|Page|Word`
-  - Storage profiles : `roundToProfile(StorageProfile, {alignment, rounding})`, `alignmentSlack(...)`, `isAligned(...)`
-  - Time: `transferTimeAt(bitsPerSecond)`, `downloadTimeAt(bytesPerSecond)`
+  - Storage, rate and rounding helpers live in namespaces: `size.storage.roundToBlock()`, `size.storage.roundToProfile(...)`, `size.rate.transferTimeAt(...)`
 - Formatting:
-  - `toHumanReadable(SizeUnit unit, {precision})`
-  - `toHumanReadableAuto({...})` and `toHumanReadableAutoWith(ByteFormatOptions)`
+  - `size.display.auto({...})`, `.format(ByteFormatOptions)`, `.inUnit(SizeUnit)`, `.pattern(...)`, `.compound()`, `.fullWords()`
+  - `size.output.largestWholeNumber()`
 - Parsing:
   - `static parse(String input, {standard = ByteStandard.si})`
   - `static tryParse(String input, {standard}) -> ParseResult<ByteConverter>` (NEW in 2.3.0)
@@ -138,7 +134,7 @@ size.divide       // ByteDivision - split(), distribute(), modulo(), paddingTo()
 - `BytePluralization.pluralize(String word) -> String` — basic pluralization (e.g., "byte" → "bytes")
 - Extensions: `int.withUnit('byte')`, `double.withUnit('megabyte', precision: 1)`
 
-See [[Utilities]] → Pluralization for examples and supported locales.
+See [Utilities](Utilities) → Pluralization for examples and supported locales.
 
 ### Fast formatting helpers
 
@@ -195,32 +191,7 @@ Helpers for modeling protocol/link overhead and computing payload throughput:
 - `TransferPlan.remainingDurationWithOverhead(double overheadFraction) -> Duration?`
   - Overhead-aware ETA helpers
 
-See [[Utilities]] → Network Overhead for examples.
-## Time & Number Helpers
-
-- Relative time formatting:
-  - `RelativeTime.format(Duration) -> String` — e.g., "2 hours"
-  - `RelativeTime.formatAgo(Duration) -> String` — e.g., "2 hours ago"
-  - `RelativeTime.formatFromNow(Duration) -> String` — e.g., "in 2 hours"
-  - Extensions on `Duration` and `DateTime`: `.ago`, `.fromNow`, `.relative`, `.humanRelative`, `.asCountdown`
-
-- Natural time delta:
-  - `NaturalTimeDelta(Duration).natural|precise|short|countdown` — friendly descriptions like "about 5 minutes"
-  - Extension: `Duration.natural`, `Duration.naturalPrecise`, `Duration.naturalShort`, `Duration.countdown`
-
-- SI number formatting:
-  - `SINumber.humanize(num, {precision=2, unit='', space=false}) -> String` — e.g., `1500000` → "1.5M"
-  - `SINumber.humanizeFull(num) -> String` — e.g., "1.5 mega"
-  - `SINumber.engineering(num, {precision=2}) -> String` — e.g., "1.5 × 10³"
-  - `SINumber.parse(String) -> double?` — e.g., "1.5M" → `1500000.0`
-  - Extensions on `num`: `.si`, `.toSI(...)`, `.engineering`
-
-- Ordinal numbers:
-  - `ByteOrdinal.format(int) -> String` — e.g., `21` → "21st"
-  - `ByteOrdinal.getSuffix(int) -> String` — e.g., `42` → "nd"
-  - `ByteOrdinal.toWords(int) -> String` — e.g., `1` → "first"
-  - Extensions on `int`: `.ordinal`, `.ordinalSuffix`, `.ordinalWords`
-
+See [Utilities](Utilities) → Network Overhead for examples.
 ## Negative Values & Deltas
 
 - `NegativeByteFormatter.format(double bytes, {NegativeValueOptions options, int decimals=2}) -> String` — display styles for decreases/increases
@@ -231,75 +202,6 @@ See [[Utilities]] → Network Overhead for examples.
 - `SizeDelta(from, to)` with helpers: `difference`, `absoluteDifference`, `isIncrease|isDecrease|isUnchanged`, `percentageChange`, `percentageChangeFormatted`, `format()`
 - Extensions on `ByteConverter` and `BigByteConverter`: `.deltaTo(...)`, `.deltaFrom(...)`, `.formatSigned(showPlus: true)`
 
-See [[Utilities]] → Negative Values for detailed examples.
+See [Utilities](Utilities) → Negative Values for detailed examples.
 
-## Byte Division (NEW in 2.6.0)
-
-- `ByteDivisionNamespace` accessible via `size.divide`
-- Methods:
-  - `split(ByteConverter chunkSize) -> ChunkDivision` — divide into fixed-size chunks
-  - `distribute(int numParts) -> List<ByteConverter>` — evenly distribute across N parts
-  - `modulo(ByteConverter boundary) -> ByteConverter` — remainder when divided
-  - `paddingTo(ByteConverter boundary) -> ByteConverter` — bytes needed to reach boundary
-  - `isDivisibleBy(ByteConverter divisor) -> bool` — check if evenly divisible
-- `ChunkDivision` result object:
-  - `count` — number of full chunks
-  - `chunkSize` — size of each chunk
-  - `totalSize` — original size
-  - `remainder` — leftover bytes
-  - `hasRemainder` — true if remainder > 0
-  - `getChunk(int index) -> ByteConverter` — get specific chunk
-
-## Bandwidth Accumulator (NEW in 2.6.0)
-
-- `BandwidthAccumulator()` — track bandwidth usage over time
-- Methods:
-  - `add(ByteConverter size)` — record a sample
-  - `record(ByteConverter size, DateTime timestamp)` — record with timestamp
-  - `reset()` — clear all samples
-- Properties:
-  - `total` — total bytes accumulated
-  - `average` — average size per sample
-  - `count` — number of samples
-  - `peakRate` — highest rate observed
-  - `averageRate` — average rate as DataRate
-  - `samples` — list of all samples with timestamps
-
-## Byte Pluralization (NEW in 2.6.0)
-
-- `BytePluralization.format(num count, String unit, {PluralizationOptions options})` — smart pluralization
-- `BytePluralization.optionsForLocale(String locale)` — get locale-specific rules
-- `BytePluralization.ruleForLocale(String locale)` — get pluralization rule
-- `PluralizationRule` enum: `standard`, `french`, `slavic`, `eastAsian`, `arabic`
-- Extensions on `num`: `.withUnit(String unit, {useCommas, locale})`
-
-## Byte Validation (NEW in 2.6.0)
-
-- `ByteValidator.isValid(String input)` — check if string is valid byte format
-- `ByteValidator.sanitize(String input)` — clean input for parsing
-- `ByteValidator.validateRange(ByteConverter size, {min, max})` — check range
-- `ByteValidator.validatePositive(ByteConverter size)` — ensure positive
-
-## Bit Operations Enhancements (NEW in 2.6.0)
-
-CPU Cache Line Alignment:
-- `alignToL1CacheLine()` — align to L1 cache (64 bytes)
-- `alignToL2CacheLine()` — align to L2 cache (128 bytes)
-- `alignToL3CacheLine()` — align to L3 cache (256 bytes)
-- `isL1CacheAligned`, `isL2CacheAligned`, `isL3CacheAligned` — check alignment
-- `l1AlignmentSlack`, `l2AlignmentSlack`, `l3AlignmentSlack` — bytes to next boundary
-
-## Localization
-
-From `byte_converter_intl.dart`:
-
-- `enableByteConverterIntl()` - Enable locale-aware number formatting
-- `disableByteConverterIntl()` - Disable locale-aware formatting
-
-From `byte_converter.dart`:
-
-- `registerLocalizedUnitNames(String locale, Map<String, String> names)` - Register custom unit translations
-- `clearLocalizedUnitNames(String locale)` - Clear custom translations
-- `localizedUnitName(String symbol, {String? locale})` - Look up localized unit name
-- `resolveLocalizedUnitSymbol(String token, {String? locale})` - Reverse map localized tokens to canonical unit symbols
-- `disableDefaultLocalizedUnitNames()` / `enableDefaultLocalizedUnitNames()` - Tree-shakable toggles for built-in localized names
+Number formatting hook (core import): `registerHumanizeNumberFormatter(fn)`, `clearHumanizeNumberFormatter()`, `HumanizeOptions`. See Formatting → Locale-aware formatting for an `intl` recipe.

@@ -1,50 +1,96 @@
-# Usage 📦
+# Usage
 
-## ByteConverter (double-based)
+This guide covers the most common tasks you'll perform with `ByteConverter`.
+
+## Creating Sizes
+
+You can create a `ByteConverter` object from various units.
 
 ```dart
-final x = ByteConverter.fromGigaBytes(1.5);
-print(x.kiloBytes);     // 1,500,000.0
-print(x.megaBytes);     // 1,500.0
-print(x.gigaBytes);     // 1.5
-print(x.toString());    // cached best unit string, e.g., "1.5 GB"
+// From bytes (integer)
+final size1 = ByteConverter(1024);
 
-// Arithmetic
-final a = ByteConverter.fromMegaBytes(200);
-final b = ByteConverter.fromMegaBytes(350);
-final sum = a + b;      // 550 MB
-final diff = b - a;     // 150 MB
-
-// Time calculations
-final t1 = x.transferTimeAt(100e6); // bits per second
-final t2 = x.downloadTimeAt(50e6);  // bytes per second
+// From other units (double)
+final size2 = ByteConverter.fromMegaBytes(5.5);
+final size3 = ByteConverter.fromGigaBytes(1.2);
 ```
 
-### Human-readable formatting
+## Basic Conversions
+
+Once you have a `ByteConverter` object, you can easily convert it to any other unit.
 
 ```dart
-// Namespace API (recommended)
-x.display.auto();                                // "1.5 GB"
-x.display.auto(standard: ByteStandard.iec);      // "1.4 GiB"
-x.display.inUnit(SizeUnit.MB);                   // "1536 MB"
-x.display.fuzzy();                               // "about 1.5 GB"
-x.display.scientific();                          // "1.5 × 10⁹ B"
-x.display.gnu();                                   // "1.5G"
+final file = ByteConverter.fromMegaBytes(500);
 
-// Legacy methods (still work, but deprecated)
-x.toHumanReadable(SizeUnit.MB, precision: 1);    // "1536.0 MB"
-x.toHumanReadableAuto(standard: ByteStandard.iec); // "1.4 GiB"
+print(file.kiloBytes); // 500,000.0
+print(file.gigaBytes); // 0.5
+print(file.bits);      // 4,000,000,000.0
+```
 
-// With options
-final text = x.display.auto(
-  standard: ByteStandard.si,
-  precision: 3,
-  showSpace: true,
-  fullForm: false,
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 3,
-  signed: false,
-);
+## Formatting for Display
+
+The library provides a powerful `display` namespace for formatting sizes into human-readable strings.
+
+### Automatic Formatting
+
+This automatically chooses the best unit (e.g., converting 1024 MB to 1 GB).
+
+```dart
+final size = ByteConverter.fromMegaBytes(1500);
+
+print(size.display.auto()); // "1.5 GB"
+```
+
+### Specific Units
+
+Force the output to be in a specific unit.
+
+```dart
+print(size.display.inUnit(SizeUnit.MB)); // "1500 MB"
+print(size.display.inUnit(SizeUnit.KB)); // "1500000 KB"
+```
+
+### Standards (SI vs IEC)
+
+You can switch between Decimal (1000-based, e.g., KB, MB) and Binary (1024-based, e.g., KiB, MiB) standards.
+
+```dart
+// SI (Decimal) - Default
+print(size.display.auto(standard: ByteStandard.si)); // "1.5 GB"
+
+// IEC (Binary)
+print(size.display.auto(standard: ByteStandard.iec)); // "1.4 GiB"
+```
+
+## Arithmetic Operations
+
+You can perform math on sizes just like regular numbers.
+
+```dart
+final fileA = ByteConverter.fromMegaBytes(100);
+final fileB = ByteConverter.fromMegaBytes(50);
+
+final total = fileA + fileB; // 150 MB
+final diff = fileA - fileB;  // 50 MB
+final doubleSize = fileA * 2; // 200 MB
+
+if (fileA > fileB) {
+  print('File A is larger');
+}
+```
+
+## Comparison
+
+The library implements `Comparable`, so you can sort lists of sizes easily.
+
+```dart
+final sizes = [
+  ByteConverter.fromMegaBytes(10),
+  ByteConverter.fromKiloBytes(500),
+  ByteConverter.fromGigaBytes(1),
+];
+
+sizes.sort(); // Sorts from smallest to largest
 ```
 
 ### Parsing
@@ -93,7 +139,7 @@ final parsed = parseByteSizeAuto('12.34 ZiB', standard: ByteStandard.iec);
 if (parsed.isBig) {
   print((parsed as ParsedBig).value.toHumanReadableAuto(standard: ByteStandard.iec));
 } else {
-  print((parsed as ParsedNormal).value.toHumanReadableAuto());
+  print((parsed as ParsedNormal).value.display.auto());
 }
 ```
 
@@ -151,7 +197,7 @@ final profile = StorageProfile(
 );
 
 final payload = ByteConverter.parse('1500 KB');
-final aligned = payload.roundToProfile(profile, alignment: 'object');
+final aligned = payload.storage.roundToProfile(profile, alignment: 'object');
 print(aligned.asBytes());
 print(payload.alignmentSlack(profile, alignment: 'object').asBytes());
 ````
@@ -159,6 +205,7 @@ print(payload.alignmentSlack(profile, alignment: 'object').asBytes());
 ## Byte statistics
 
 > **Note:** `ByteStats` requires the full import:
+>
 > ```dart
 > import 'package:byte_converter/byte_converter_full.dart';
 > ```
@@ -197,6 +244,7 @@ print(link.toDataRate().toHumanReadableAuto());
 ## FormatterSnapshot
 
 > **Note:** `FormatterSnapshot` requires the full import:
+>
 > ```dart
 > import 'package:byte_converter/byte_converter_full.dart';
 > ```
@@ -219,9 +267,9 @@ print(snapshot.toMarkdownTable());
 ## Localization & intl
 
 ```dart
-enableByteConverterIntl();
+enableIntlFormatting(); // see Formatting → Locale-aware formatting
 
-final localized = ByteConverter.parse('123456 KB').toHumanReadableAuto(
+final localized = ByteConverter.parse('123456 KB').display.auto(
   locale: 'hi_IN',
   fullForm: true,
   minimumFractionDigits: 2,
@@ -232,7 +280,7 @@ print(localized); // १,२३,४५६.00 किलोबाइट्स (hi_
 ```
 
 - Built-in localized unit names cover English (`en`, `en_IN`), German (`de`), French (`fr`), Hindi (`hi`, `hi_IN`), Spanish (`es`), Portuguese (`pt`), Japanese (`ja`), Chinese (`zh`), and Russian (`ru`).
-- Combine with `locale` and `enableByteConverterIntl()` to pick up regional number formatting (e.g., Indian digit grouping with `en_IN` or Devanagari digits with `hi_IN`).
+- Combine with `locale` and a registered number formatter (`registerHumanizeNumberFormatter`, e.g. backed by `intl`) to pick up regional number formatting (e.g., Indian digit grouping with `en_IN` or Devanagari digits with `hi_IN`).
 - Use `registerLocalizedUnitNames` to add or override symbols for additional locales as needed.
 
 ## Namespace APIs
@@ -299,4 +347,4 @@ print(size.bitOps.isByteAligned);  // true
 print(size.bitOps.toHexString());  // "16E360"
 ```
 
-For more utilities, see [[Utilities]].
+For more utilities, see [Utilities](Utilities).
